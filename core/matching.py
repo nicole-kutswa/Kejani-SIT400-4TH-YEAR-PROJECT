@@ -1,44 +1,38 @@
-def calculate_match_score(preferences_a, preferences_b):
-    score = 0
 
-    # 1. Location
-    if (
-        preferences_a.preferred_location.strip().lower()
-        == preferences_b.preferred_location.strip().lower()
-    ):
-        score += 25
+def create_pair_features(preferences_a, preferences_b):
+    """
+    Compare two students' preferences and produce
+    the features required by the ML model.
+    """
 
-    # 2. Budget
-    budget_difference = abs(
-        float(preferences_a.budget_max)
-        - float(preferences_b.budget_max)
-    )
+    return {
+        "location_same": int(
+            preferences_a.preferred_location.strip().lower()
+            == preferences_b.preferred_location.strip().lower()
+        ),
 
-    if budget_difference <= 2000:
-        score += 25
+        "budget_difference": abs(
+            float(preferences_a.budget_max)
+            - float(preferences_b.budget_max)
+        ),
 
-    # 3. Study habits
-    if (
-        preferences_a.study_habits.strip().lower()
-        == preferences_b.study_habits.strip().lower()
-    ):
-        score += 20
+        "cleanliness_difference": abs(
+            preferences_a.cleanliness_level
+            - preferences_b.cleanliness_level
+        ),
 
-    # 4. Cleanliness
-    cleanliness_difference = abs(
-        preferences_a.cleanliness_level
-        - preferences_b.cleanliness_level
-    )
+        "study_habits_same": int(
+            preferences_a.study_habits.strip().lower()
+            == preferences_b.study_habits.strip().lower()
+        ),
 
-    if cleanliness_difference <= 1:
-        score += 15
+        "smoking_same": int(
+            preferences_a.smoking_allowed
+            == preferences_b.smoking_allowed
+        ),
 
-    # 5. Smoking
-    if preferences_a.smoking_allowed == preferences_b.smoking_allowed:
-        score += 10
-
-    # 6. Guests
-    if preferences_a.guests_allowed == preferences_b.guests_allowed:
-        score += 5
-
-    return score
+        "guests_same": int(
+            preferences_a.guests_allowed
+            == preferences_b.guests_allowed
+        )
+    }

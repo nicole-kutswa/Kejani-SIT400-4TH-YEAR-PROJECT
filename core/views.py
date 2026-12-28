@@ -6,7 +6,8 @@ from rest_framework.authtoken.models import Token
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 from django.utils import timezone
-from .matching import calculate_match_score
+from .matching import create_pair_features
+from .ml.predictor import predict_compatibility
 
 from .models import StudentProfile, Preferences, RoomListing
 from .serializers import (
@@ -182,6 +183,7 @@ class RoomListingDetailView(generics.RetrieveUpdateDestroyAPIView):
 
         instance.delete()
 
+
 class MatchesView(generics.ListAPIView):
     serializer_class = MatchSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -194,24 +196,41 @@ class MatchesView(generics.ListAPIView):
         except Preferences.DoesNotExist:
             return Preferences.objects.none()
 
-        other_preferences = Preferences.objects.exclude(
+        other_preferences = Preferences.objects.filter(
+            user__profile__is_verified=True
+        ).exclude(
             user=current_user
         )
 
         matches = []
 
         for preferences in other_preferences:
-            score = calculate_match_score(
+
+            # Compare the two students' preferences
+            features = create_pair_features(
                 current_preferences,
                 preferences
             )
 
-            preferences.match_score = score
+            # Get the ML prediction
+            result = predict_compatibility(features)
+
+            # Convert probability into a percentage
+            preferences.match_score = round(
+                result["probability"] * 100
+            )
+
+            # Store the predicted class as well
+            preferences.compatible = result["compatible"]
+
             matches.append(preferences)
 
+        # Rank students by predicted compatibility probability
         matches.sort(
-            key=lambda preferences: preferences.match_score,
-            reverse=True
+            key=lambda preferences: (
+                -preferences.match_score,
+                preferences.user.username.lower()
+            )
         )
 
         return matches

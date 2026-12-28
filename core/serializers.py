@@ -212,10 +212,21 @@ class MatchSerializer(serializers.ModelSerializer):
     username = serializers.CharField(source='user.username')
     match_score = serializers.IntegerField()
 
+    compatibility = serializers.SerializerMethodField()
+
+    def get_compatibility(self, obj):
+        if obj.match_score >= 60:
+            return "Compatible"
+        elif obj.match_score >= 30:
+            return "Moderately compatible"
+        else:
+            return "Low predicted compatibility"
+
     class Meta:
         model = Preferences
         fields = [
             'user',
             'username',
             'match_score',
+            'compatibility',
         ]

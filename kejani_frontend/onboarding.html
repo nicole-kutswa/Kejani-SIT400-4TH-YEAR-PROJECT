@@ -1,0 +1,443 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Your Profile | Kejani</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/main.js" defer></script>
+</head>
+
+<body class="onboarding-body">
+
+    <!-- Navigation -->
+    <header class="navbar">
+        <a href="index.html" class="logo">Kejani<span>.</span></a>
+        <a href="login.html" class="onboarding-logout">Log out</a>
+    </header>
+
+    <main class="onboarding-page">
+
+        <!-- Introduction -->
+        <section class="onboarding-intro">
+            <span class="onboarding-label">LET'S GET YOU SET UP</span>
+            <h1>Your Kejani journey starts here</h1>
+            <p>
+                Tell us a little about yourself so we can help you find
+                accommodation and roommates that suit your needs.
+            </p>
+        </section>
+
+        <!-- Progress Indicator -->
+        <div class="progress-steps">
+            <div class="progress-step active" data-progress="1">
+                <div class="step-circle">1</div>
+                <span>Profile</span>
+            </div>
+
+            <div class="progress-line"></div>
+
+            <div class="progress-step" data-progress="2">
+                <div class="step-circle">2</div>
+                <span>Preferences</span>
+            </div>
+
+            <div class="progress-line"></div>
+
+            <div class="progress-step" data-progress="3">
+                <div class="step-circle">3</div>
+                <span>Student ID</span>
+            </div>
+        </div>
+
+        <form id="onboardingForm" enctype="multipart/form-data">
+
+            <!-- =================================
+                 STEP 1: PROFILE
+            ================================== -->
+            <section class="onboarding-card onboarding-stage active"
+                     data-stage="1">
+
+                <div class="onboarding-card-heading">
+                    <h2>Let's get to know you</h2>
+                    <p>Start by sharing a few details about yourself.</p>
+                </div>
+
+                <!-- Profile Photo -->
+                <div class="photo-upload-section">
+                    <div class="profile-photo-preview" id="profilePhotoPreview">
+                        <span id="photoPlaceholder">NK</span>
+                    </div>
+
+                    <div class="photo-upload-info">
+                        <h3>Profile photo</h3>
+                        <p>
+                            Add a friendly photo so potential roommates
+                            can recognise you.
+                        </p>
+
+                        <label for="profilePhoto" class="btn btn-outline upload-button">
+                            Upload photo
+                        </label>
+
+                        <input type="file"
+                               id="profilePhoto"
+                               name="profile_photo"
+                               accept="image/jpeg,image/png,image/webp">
+                    </div>
+                </div>
+
+                <!-- Profile Fields -->
+                <div class="onboarding-form-grid">
+
+                    <div class="form-group">
+                        <label for="fullName">Full name *</label>
+                        <input type="text"
+                               id="fullName"
+                               name="full_name"
+                               placeholder="Enter your full name"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="age">Age *</label>
+                        <input type="number"
+                               id="age"
+                               name="age"
+                               min="16"
+                               max="100"
+                               placeholder="e.g. 22"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gender">Gender *</label>
+                        <select id="gender" name="gender" required>
+                            <option value="">Select gender</option>
+                            <option value="female">Female</option>
+                            <option value="male">Male</option>
+                            <option value="prefer_not_to_say">Prefer not to say</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="university">University</label>
+                        <input type="text"
+                               id="university"
+                               name="university"
+                               value="Kenyatta University"
+                               readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="course">Course of study *</label>
+                        <input type="text"
+                               id="course"
+                               name="course"
+                               placeholder="e.g. BSc Information Technology"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studyYear">Year of study *</label>
+                        <select id="studyYear" name="year_of_study" required>
+                            <option value="">Select year</option>
+                            <option value="1">First year</option>
+                            <option value="2">Second year</option>
+                            <option value="3">Third year</option>
+                            <option value="4">Fourth year</option>
+                            <option value="5">Fifth year</option>
+                            <option value="6">Sixth year</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group bio-group">
+                        <label for="bio">A little about yourself</label>
+                        <textarea id="bio"
+                                  name="bio"
+                                  maxlength="300"
+                                  placeholder="Tell potential roommates a little about your personality, interests or lifestyle..."></textarea>
+                        <span class="field-hint">
+                            Maximum 300 characters.
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="onboarding-actions">
+                    <a href="index.html" class="btn btn-outline">Back</a>
+                    <button type="button"
+                            class="btn btn-primary onboarding-next">
+                        Continue
+                    </button>
+                </div>
+            </section>
+
+
+            <!-- =================================
+                 STEP 2: PREFERENCES
+            ================================== -->
+            <section class="onboarding-card onboarding-stage"
+                     data-stage="2"
+                     hidden>
+
+                <div class="onboarding-card-heading">
+                    <h2>What are you looking for?</h2>
+                    <p>
+                        Your preferences help us suggest accommodation
+                        and potential roommates that fit your lifestyle.
+                    </p>
+                </div>
+
+                <div class="onboarding-form-grid">
+
+                    <div class="form-group">
+                        <label for="preferredLocation">
+                            Preferred location *
+                        </label>
+                        <select id="preferredLocation"
+                                name="preferred_location"
+                                required>
+                            <option value="">Choose a location</option>
+                            <option value="Kahawa Wendani">Kahawa Wendani</option>
+                            <option value="Kahawa Sukari">Kahawa Sukari</option>
+                            <option value="Kasarani">Kasarani</option>
+                            <option value="Roysambu">Roysambu</option>
+                            <option value="Zimmerman">Zimmerman</option>
+                            <option value="Githurai">Githurai</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="budget">
+                            Maximum monthly budget (KES) *
+                        </label>
+                        <input type="number"
+                               id="budget"
+                               name="budget_max"
+                               min="1"
+                               placeholder="e.g. 10000"
+                               required>
+                        <span class="field-hint">
+                            Enter the maximum amount you can comfortably pay.
+                        </span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cleanliness">
+                            How would you describe your cleanliness level? *
+                        </label>
+                        <select id="cleanliness"
+                                name="cleanliness_level"
+                                required>
+                            <option value="">Choose one</option>
+                            <option value="1">1 - Relaxed</option>
+                            <option value="2">2 - Fairly relaxed</option>
+                            <option value="3">3 - Moderate</option>
+                            <option value="4">4 - Very tidy</option>
+                            <option value="5">5 - Extremely tidy</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studyHabits">Study habits *</label>
+                        <select id="studyHabits"
+                                name="study_habits"
+                                required>
+                            <option value="">Choose one</option>
+                            <option value="quiet">Prefer a quiet environment</option>
+                            <option value="group">Enjoy studying with others</option>
+                            <option value="flexible">Flexible / depends on the day</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="smoking">
+                            Are you comfortable living with someone who smokes? *
+                        </label>
+                        <select id="smoking"
+                                name="smoking_allowed"
+                                required>
+                            <option value="">Choose one</option>
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="guests">
+                            Are you comfortable with roommates having guests? *
+                        </label>
+                        <select id="guests"
+                                name="guests_allowed"
+                                required>
+                            <option value="">Choose one</option>
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="noiseLevel">Preferred noise level</label>
+                        <select id="noiseLevel" name="noise_level">
+                            <option value="">Choose one</option>
+                            <option value="quiet">Mostly quiet</option>
+                            <option value="moderate">Moderate noise is okay</option>
+                            <option value="lively">I don't mind a lively environment</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sleepSchedule">Typical sleep schedule</label>
+                        <select id="sleepSchedule" name="sleep_schedule">
+                            <option value="">Choose one</option>
+                            <option value="early">Early sleeper</option>
+                            <option value="late">Night owl</option>
+                            <option value="flexible">Flexible</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pets">Are you comfortable living with pets?</label>
+                        <select id="pets" name="pets_allowed">
+                            <option value="">Choose one</option>
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="onboarding-actions">
+                    <button type="button"
+                            class="btn btn-outline onboarding-back">
+                        Back
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-primary onboarding-next">
+                        Continue
+                    </button>
+                </div>
+            </section>
+
+
+            <!-- =================================
+                 STEP 3: STUDENT ID
+            ================================== -->
+            <section class="onboarding-card onboarding-stage"
+                     data-stage="3"
+                     hidden>
+
+                <div class="onboarding-card-heading">
+                    <h2>Verify your student identity</h2>
+                    <p>
+                        Upload the requested documents to help us confirm
+                        that you are a Kenyatta University student.
+                    </p>
+                </div>
+
+                <div class="verification-notice">
+                    <span class="verification-icon">✓</span>
+                    <div>
+                        <strong>Why do we ask for this?</strong>
+                        <p>
+                            Kejani is designed for university students.
+                            Verification helps us restrict access to the
+                            intended student community.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="document-upload-grid">
+
+                    <!-- Student ID -->
+                    <div class="document-upload-card">
+                        <div class="document-icon">01</div>
+                        <h3>Student ID card</h3>
+                        <p>
+                            Upload a clear image of the front of your
+                            Kenyatta University student ID.
+                        </p>
+
+                        <label for="studentId" class="document-dropzone">
+                            <span class="upload-symbol">↑</span>
+                            <strong>Choose student ID image</strong>
+                            <small>JPG, PNG or WEBP · Max 5 MB</small>
+                        </label>
+
+                        <input type="file"
+                               id="studentId"
+                               name="student_id"
+                               accept="image/jpeg,image/png,image/webp"
+                               required>
+
+                        <p class="file-name" id="studentIdName">
+                            No file selected
+                        </p>
+                    </div>
+
+                    <!-- Selfie -->
+                    <div class="document-upload-card">
+                        <div class="document-icon">02</div>
+                        <h3>Photo holding your ID</h3>
+                        <p>
+                            Upload a clear selfie of yourself holding
+                            your student ID beside your face.
+                        </p>
+
+                        <label for="selfieId" class="document-dropzone">
+                            <span class="upload-symbol">↑</span>
+                            <strong>Choose selfie image</strong>
+                            <small>JPG, PNG or WEBP · Max 5 MB</small>
+                        </label>
+
+                        <input type="file"
+                               id="selfieId"
+                               name="selfie_with_id"
+                               accept="image/jpeg,image/png,image/webp"
+                               required>
+
+                        <p class="file-name" id="selfieIdName">
+                            No file selected
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="privacy-note">
+                    <strong>Your information matters.</strong>
+                    <p>
+                        Your uploaded documents are intended for student
+                        verification. Do not share your student ID publicly.
+                        Verification is not a background check and does not
+                        guarantee the safety of other users.
+                    </p>
+                </div>
+
+                <div class="onboarding-actions">
+                    <button type="button"
+                            class="btn btn-outline onboarding-back">
+                        Back
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            id="completeOnboarding">
+                        Complete onboarding
+                    </button>
+                </div>
+            </section>
+
+        </form>
+
+        <p class="onboarding-footer">
+            Need help? Contact the Kejani support team.
+        </p>
+
+    </main>
+
+</body>
+</html>

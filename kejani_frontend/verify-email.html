@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email | Kejani</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="container navbar-inner">
+        <a href="index.html" class="brand">
+            <span class="brand-mark">K</span>
+            <span>Kejani</span>
+        </a>
+
+        <nav class="nav-links">
+            <a href="index.html#how-it-works">How it works</a>
+            <a href="index.html#listings">Listings</a>
+            <a href="index.html#safety">Safety</a>
+        </nav>
+
+        <div class="nav-actions">
+            <a href="login.html" class="btn btn-outline">Log in</a>
+            <a href="register.html" class="btn btn-primary">Sign up</a>
+        </div>
+    </div>
+</header>
+
+<main class="auth-page">
+
+    <section class="auth-card verification-card">
+
+        <div class="verification-icon">
+            <span>✉</span>
+        </div>
+
+        <div class="auth-heading">
+            <span class="section-eyebrow">ONE MORE STEP</span>
+            <h1>Verify your email</h1>
+            <p>
+                We sent a 6-digit code to
+                <strong id="verificationEmail">your university email</strong>.
+            </p>
+        </div>
+
+        <form id="verificationForm" novalidate>
+
+            <div class="otp-container">
+                <input class="otp-input" type="text" inputmode="numeric"
+                    maxlength="1" aria-label="Digit 1" autocomplete="one-time-code">
+                <input class="otp-input" type="text" inputmode="numeric"
+                    maxlength="1" aria-label="Digit 2">
+                <input class="otp-input" type="text" inputmode="numeric"
+                    maxlength="1" aria-label="Digit 3">
+                <input class="otp-input" type="text" inputmode="numeric"
+                    maxlength="1" aria-label="Digit 4">
+                <input class="otp-input" type="text" inputmode="numeric"
+                    maxlength="1" aria-label="Digit 5">
+                <input class="otp-input" type="text" inputmode="numeric"
+                    maxlength="1" aria-label="Digit 6">
+            </div>
+
+            <small class="field-error" id="otpError"></small>
+
+            <button type="submit" class="btn btn-primary auth-submit">
+                Verify email
+            </button>
+
+        </form>
+
+        <p class="resend-text">
+            Didn't get it?
+            <button type="button" id="resendCode" class="inline-link">
+                Resend code
+            </button>
+            <span id="resendTimer"></span>
+        </p>
+
+        <p class="auth-switch">
+            <a href="register.html">Back to registration</a>
+        </p>
+
+    </section>
+
+</main>
+
+<footer class="auth-footer">
+    <p>© 2026 Kejani. Made for students, by students.</p>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>
