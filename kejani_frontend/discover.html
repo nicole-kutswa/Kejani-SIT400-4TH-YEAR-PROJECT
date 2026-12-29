@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discover Roommates | Kejani</title>
+
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="discover-page">
+
+    <!-- Navigation -->
+    <header class="dashboard-navbar">
+        <a href="discover.html" class="dashboard-logo">Kejani<span>.</span></a>
+
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation">
+            <span class="hamburger-bar"></span>
+            <span class="hamburger-bar"></span>
+            <span class="hamburger-bar"></span>
+        </button>
+
+        <nav class="dashboard-nav-links" id="dashboardNav">
+            <a href="discover.html" class="active">Discover</a>
+            <a href="matches.html">Matches</a>
+            <a href="listings.html">Listings</a>
+            <a href="messages.html">Messages</a>
+        </nav>
+
+        <div class="dashboard-nav-actions">
+            <button class="notification-button" id="notificationButton" aria-label="Notifications">
+                <a href="messages.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                </a>
+                <span class="notification-dot"></span>
+            </button>
+
+           <a href="my_profile.html" class="dashboard-user">
+                <div class="dashboard-user">
+                    <div class="user-avatar">N</div>
+                    <div class="user-info">
+                        <strong>Nicole</strong>
+                        <span>KU Student</span>
+                    </div>
+                </div>
+            </a>
+
+            <a href="login.html" class="dashboard-logout">Log out</a>
+        </div>
+    </header>
+
+    <!-- 3-Column Discover Layout -->
+    <main class="discover-layout">
+
+        <!-- Left Sidebar: Filters -->
+        <aside class="discover-filters" aria-label="Roommate filters">
+            <h2>Filters</h2>
+
+            <div class="filter-group">
+                <label for="discoverLocationFilter">Location</label>
+                <select id="discoverLocationFilter">
+                    <option value="">All locations</option>
+                    <option value="Githurai">Githurai</option>
+                    <option value="Roysambu">Roysambu</option>
+                    <option value="Kahawa Wendani">Kahawa Wendani</option>
+                    <option value="Juja">Juja</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <div class="range-label-row">
+                    <label for="discoverBudgetRange">Max budget</label>
+                    <strong id="discoverBudgetValue">KSh 10,000</strong>
+                </div>
+                <input type="range" id="discoverBudgetRange" min="4000" max="15000" step="500" value="10000">
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-group-title">Gender preference</span>
+                <div class="pill-choice-group" id="genderFilterPills">
+                    <button type="button" class="pill-choice active" data-value="Any">Any</button>
+                    <button type="button" class="pill-choice" data-value="Female">Female</button>
+                    <button type="button" class="pill-choice" data-value="Male">Male</button>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-group-title">Study habits</span>
+                <div class="pill-choice-group" id="studyFilterPills">
+                    <button type="button" class="pill-choice" data-value="Night owl">Night owl</button>
+                    <button type="button" class="pill-choice" data-value="Library">Library</button>
+                    <button type="button" class="pill-choice" data-value="Early bird">Early bird</button>
+                </div>
+            </div>
+
+            <div class="filter-group filter-toggles">
+                <label class="toggle-row">
+                    <span>Non-smokers only</span>
+                    <input type="checkbox" id="nonSmokerToggle" checked>
+                </label>
+                <label class="toggle-row">
+                    <span>Verified students only</span>
+                    <input type="checkbox" id="verifiedStudentToggle" checked>
+                </label>
+            </div>
+
+            <button type="button" class="discover-apply-btn" id="applyDiscoverFilters">Apply filters</button>
+            <button type="button" class="discover-reset-link" id="resetDiscoverFilters">Reset</button>
+        </aside>
+
+        <!-- Center: Swipe Deck -->
+        <section class="discover-stage" aria-label="Swipe roommate profiles">
+            <!-- Discover Tabs: For You / Liked You -->
+        <div class="discover-tabs" role="tablist" aria-label="Discover feeds">
+            <button type="button" class="discover-tab active" data-tab="for-you" role="tab" aria-selected="true">
+                For you
+            </button>
+            <button type="button" class="discover-tab" data-tab="liked-you" role="tab" aria-selected="false">
+                Liked you
+                <span class="tab-count-badge" id="likedYouCount">0</span>
+            </button>
+        </div>
+
+            <div class="swipe-deck" id="swipeDeck">
+                <!-- Cards rendered dynamically via JS -->
+            </div>
+
+            <div class="discover-empty-state" id="discoverEmptyState" hidden>
+                <div class="empty-state-icon" aria-hidden="true">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                </div>
+                <h2>You're all caught up</h2>
+                <p>No more profiles match your current filters. Adjust your filters or check your matches.</p>
+                <div class="empty-state-actions">
+                    <button type="button" class="btn-primary-purple" id="reloadDeckBtn">Reload deck</button>
+                    <a href="matches.html" class="btn-outline-purple">View matches</a>
+                </div>
+            </div>
+
+
+            <!-- Action Controls -->
+            <div class="swipe-actions" id="swipeActions">
+                <button type="button" class="swipe-btn swipe-btn-undo" id="btnUndo" title="Undo last swipe" aria-label="Undo last swipe">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 7v6h6"></path>
+                        <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+                    </svg>
+                </button>
+
+                <button type="button" class="swipe-btn swipe-btn-pass" id="btnPass" title="Pass (Left arrow)" aria-label="Pass">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+
+                <button type="button" class="swipe-btn swipe-btn-info" id="btnInfo" title="View profile (Up arrow)" aria-label="View profile">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                </button>
+
+                <button type="button" class="swipe-btn swipe-btn-like" id="btnLike" title="Like (Right arrow)" aria-label="Like">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <p class="swipe-hint">
+                Drag card left/right &middot; keyboard: left = pass, right = like, up = open profile
+            </p>
+        </section>
+
+        <!-- Right Sidebar: Compatibility Breakdown -->
+        <aside class="discover-compatibility" aria-label="Compatibility breakdown">
+            <h2>Why you match</h2>
+            <p class="compat-overall" id="compatOverallText">87% overall compatibility</p>
+            <div class="compat-bars-list" id="discoverCompatBars">
+                <!-- Populated dynamically for the active top card -->
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- Profile Detail Modal -->
+    <div class="profile-modal-overlay" id="discoverProfileModal" hidden aria-hidden="true">
+        <div class="profile-modal-card" role="dialog" aria-modal="true" aria-labelledby="dModalName">
+            <button type="button" class="modal-close-btn" id="dModalCloseBtn" aria-label="Close modal">Close</button>
+
+            <div class="modal-photo-col">
+                <img id="dModalPhoto" src="" alt="Profile photo">
+                <span class="modal-photo-badge" id="dModalScore">87% match</span>
+            </div>
+
+            <div class="modal-info-col">
+                <div>
+                    <h2 id="dModalName">Amina, 21</h2>
+                    <p class="modal-meta" id="dModalMeta"></p>
+                </div>
+
+                <div class="modal-section">
+                    <h3>About</h3>
+                    <p id="dModalBio"></p>
+                </div>
+
+                <div class="modal-section">
+                    <h3>Lifestyle</h3>
+                    <div class="modal-lifestyle-grid" id="dModalLifestyle"></div>
+                </div>
+
+                <div class="modal-section">
+                    <h3>Why you match</h3>
+                    <div class="modal-bars" id="dModalBars"></div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="modal-btn-danger" id="dModalPassBtn">Pass</button>
+                    <button type="button" class="modal-btn-primary" id="dModalLikeBtn">Like</button>
+                    <button type="button" class="modal-btn-report" id="dModalReportBtn">Report</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- It's a Match! Modal -->
+    <div class="match-modal-overlay" id="matchModal" hidden aria-hidden="true">
+        <div class="match-modal-card" role="dialog" aria-modal="true" aria-labelledby="matchModalTitle">
+            <h2 id="matchModalTitle">It's a match!</h2>
+            <p id="matchModalSubtitle">You and Amina liked each other.</p>
+
+            <div class="match-avatars-row">
+                <div class="match-avatar-circle">
+                    <span>N</span>
+                </div>
+                <div class="match-heart-icon" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                </div>
+                <div class="match-avatar-circle">
+                    <img id="matchModalPhoto" src="" alt="Matched student">
+                </div>
+            </div>
+
+            <div class="match-modal-actions">
+                <a href="messages.html" class="match-btn-primary" id="matchSendMsgBtn">Send a message</a>
+                <button type="button" class="match-btn-secondary" id="matchKeepSwipingBtn">Keep swiping</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

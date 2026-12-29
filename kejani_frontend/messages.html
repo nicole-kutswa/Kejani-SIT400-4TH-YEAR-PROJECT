@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages | Kejani</title>
+
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="messages-page">
+
+    <!-- Navigation -->
+    <header class="dashboard-navbar">
+        <a href="discover.html" class="dashboard-logo">Kejani<span>.</span></a>
+
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation">
+            <span class="hamburger-bar"></span>
+            <span class="hamburger-bar"></span>
+            <span class="hamburger-bar"></span>
+        </button>
+
+        <nav class="dashboard-nav-links" id="dashboardNav">
+            <a href="discover.html">Discover</a>
+            <a href="matches.html">Matches</a>
+            <a href="listings.html">Listings</a>
+            <a href="messages.html" class="active">Messages</a>
+        </nav>
+
+        <div class="dashboard-nav-actions">
+            <button class="notification-button" id="notificationButton" aria-label="Notifications">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span class="notification-dot"></span>
+            </button>
+
+            <a href="my_profile.html" class="dashboard-user">
+                <div class="user-avatar">N</div>
+                <div class="user-info">
+                    <strong>Nicole</strong>
+                    <span>KU Student</span>
+                </div>
+            </a>
+
+            <a href="login.html" class="dashboard-logout">Log out</a>
+        </div>
+    </header>
+
+    <!-- Main Messaging Workspace -->
+    <main class="messages-wrapper" id="messagesWrapper">
+
+        <!-- Left Sidebar: Conversations -->
+        <aside class="conversations-panel" aria-label="Conversations">
+            <div class="conversations-header">
+                <div>
+                    <p class="dashboard-eyebrow">INBOX</p>
+                    <h1>Messages</h1>
+                </div>
+                <span class="unread-total-badge" id="unreadTotalBadge">2 unread</span>
+            </div>
+
+            <div class="conversations-search">
+                <input type="text" id="conversationSearch" placeholder="Search conversations...">
+            </div>
+
+            <div class="conversation-filter-pills" id="conversationFilters">
+                <button type="button" class="filter-pill active" data-type="all">All</button>
+                <button type="button" class="filter-pill" data-type="match">Roommates</button>
+                <button type="button" class="filter-pill" data-type="listing">Listings</button>
+            </div>
+
+            <div class="conversations-list" id="conversationsList">
+                <!-- Rendered via JS -->
+            </div>
+        </aside>
+
+        <!-- Right Panel: Active Chat Thread -->
+        <section class="chat-panel" aria-label="Active conversation">
+
+            <!-- Chat Header -->
+            <div class="chat-header" id="chatHeader">
+                <button type="button" class="chat-back-btn" id="chatBackBtn" aria-label="Back to conversations">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+
+                <div class="chat-header-user">
+                    <div class="chat-avatar" id="chatHeaderAvatar">
+                        <img id="chatHeaderPhoto" src="" alt="Active contact">
+                    </div>
+                    <div>
+                        <div class="chat-header-name-row">
+                            <h2 id="chatHeaderName">Amina</h2>
+                            <span class="chat-type-badge" id="chatHeaderBadge">87% match</span>
+                        </div>
+                        <p id="chatHeaderMeta">Kenyatta University &middot; BSc IT, Year 3</p>
+                    </div>
+                </div>
+
+                <div class="chat-header-actions">
+                    <a href="matches.html" class="chat-header-link" id="chatContextLink">View details</a>
+                </div>
+            </div>
+
+            <!-- Message History -->
+            <div class="chat-messages" id="chatMessages">
+                <!-- Rendered via JS -->
+            </div>
+
+            <!-- Safety Tip -->
+            <div class="chat-safety-banner">
+                Meet potential roommates or inspect listings in safe public places before sending any deposits.
+            </div>
+
+            <!-- Composer -->
+            <form class="chat-composer" id="chatComposer">
+                <input
+                    type="text"
+                    id="chatMessageInput"
+                    placeholder="Write a message..."
+                    autocomplete="off"
+                    required
+                >
+                <button type="submit" class="chat-send-btn" id="chatSendBtn" aria-label="Send message">
+                    <span>Send</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </form>
+
+        </section>
+
+    </main>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

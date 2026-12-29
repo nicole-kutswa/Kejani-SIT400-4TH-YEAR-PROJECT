@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Matches | Kejani</title>
+
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="matches-page">
+
+     <!-- Navigation -->
+    <header class="dashboard-navbar">
+        <a href="discover.html" class="dashboard-logo">Kejani<span>.</span></a>
+
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation">
+            <span class="hamburger-bar"></span>
+            <span class="hamburger-bar"></span>
+            <span class="hamburger-bar"></span>
+        </button>
+
+        <nav class="dashboard-nav-links" id="dashboardNav">
+            <a href="discover.html">Discover</a>
+            <a href="matches.html" class="active">Matches</a>
+            <a href="listings.html">Listings</a>
+            <a href="messages.html">Messages</a>
+        </nav>
+
+        <div class="dashboard-nav-actions">
+            <button class="notification-button" id="notificationButton" aria-label="Notifications">
+                <a href="messages.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                </a>
+                <span class="notification-dot"></span>
+            </button>
+
+            <a href="my_profile.html" class="dashboard-user">
+                <div class="dashboard-user">
+                    <div class="user-avatar">N</div>
+                    <div class="user-info">
+                        <strong>Nicole</strong>
+                        <span>KU Student</span>
+                    </div>
+                </div>
+            </a>
+            
+
+            <a href="login.html" class="dashboard-logout">Log out</a>
+        </div>
+    </header>
+
+    <main class="matches-container">
+
+        <!-- Header -->
+        <section class="matches-header">
+            <div>
+                <p class="dashboard-eyebrow">MUTUAL LIKES</p>
+                <h1>Your roommate matches</h1>
+                <p class="matches-subtitle">
+                    You and these verified KU students liked each other. Say hi and start planning your move!
+                </p>
+            </div>
+
+            <a href="discover.html" class="keep-swiping-btn">
+                Keep swiping →
+            </a>
+        </section>
+
+        <!-- Search & Filter Bar -->
+        <section class="matches-toolbar">
+            <div class="matches-search-box">
+                <span class="search-icon">⌕</span>
+                <input type="text" id="matchSearchInput" placeholder="Search by name, course or location...">
+            </div>
+
+            <div class="matches-filter-pills" id="matchFilterPills">
+                <button class="filter-pill active" data-filter="all">All (<span id="countAll">4</span>)</button>
+                <button class="filter-pill" data-filter="high">85%+ Match</button>
+                <button class="filter-pill" data-filter="new">New matches</button>
+                <button class="filter-pill" data-filter="verified">Verified only</button>
+            </div>
+
+            <div class="matches-sort">
+                <label for="matchSortSelect">Sort by:</label>
+                <select id="matchSortSelect">
+                    <option value="score">Highest match %</option>
+                    <option value="budget-low">Lowest budget</option>
+                    <option value="recent">Most recent</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Matches Grid -->
+        <section class="matches-grid" id="matchesGrid">
+            <!-- Cards are rendered dynamically by matches JavaScript -->
+        </section>
+
+        <!-- Empty State -->
+        <div class="matches-empty-state" id="matchesEmptyState" hidden>
+            <div class="empty-icon">♡</div>
+            <h3>No matches found</h3>
+            <p>Try adjusting your search or head back to Discover to find more compatible roommates.</p>
+            <a href="discover.html" class="keep-swiping-btn">Go to Discover</a>
+        </div>
+
+    </main>
+
+    <!-- Profile Detail Modal (matches 09_Profile_Detail 2.png) -->
+    <div class="profile-modal-overlay" id="profileModal" hidden aria-hidden="true">
+        <div class="profile-modal-card" role="dialog" aria-modal="true" aria-labelledby="modalName">
+            <button class="modal-close-btn" id="modalCloseBtn" aria-label="Close modal">✕</button>
+
+            <div class="modal-photo-col">
+                <img id="modalPhoto" src="" alt="Match profile photo">
+                <span class="modal-photo-badge" id="modalMatchBadge">87% match</span>
+            </div>
+
+            <div class="modal-info-col">
+                <div class="modal-title-row">
+                    <div>
+                        <h2 id="modalName">Amina, 21 <span class="verified-check">✓</span></h2>
+                        <p class="modal-meta" id="modalMeta">Kenyatta University · BSc IT, Year 3</p>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3>About</h3>
+                    <p id="modalBio"></p>
+                </div>
+
+                <div class="modal-section">
+                    <h3>Lifestyle</h3>
+                    <div class="modal-lifestyle-grid" id="modalLifestyleGrid">
+                        <!-- Filled via JS -->
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3>Why you match</h3>
+                    <div class="modal-bars" id="modalCompatibilityBars">
+                        <!-- Filled via JS -->
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <a href="messages.html" class="modal-btn-primary" id="modalMessageBtn">Send a message</a>
+                    <button class="modal-btn-danger" id="modalUnmatchBtn">Unmatch</button>
+                    <a href="report.html"><button class="modal-btn-report" id="modalReportBtn">Report</button></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="dashboard-footer">
+        <a href="discover.html" class="dashboard-logo">Kejani<span>.</span></a>
+        <p>Helping KU students find a place to call home.</p>
+        <span>© 2026 Kejani. All rights reserved.</span>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

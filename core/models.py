@@ -1,27 +1,89 @@
+
 from django.db import models
 from django.contrib.auth.models import User
+from django.core.validators import MinValueValidator, MaxValueValidator
 
-# Extends standard Django User with Student-specific fields
+
+# 1. Student Profile
 class StudentProfile(models.Model):
+
+    GENDER_CHOICES = [
+        ('female', 'Female'),
+        ('male', 'Male'),
+        ('prefer_not_to_say', 'Prefer not to say'),
+    ]
+
+    YEAR_CHOICES = [
+        (1, 'First year'),
+        (2, 'Second year'),
+        (3, 'Third year'),
+        (4, 'Fourth year'),
+        (5, 'Fifth year'),
+        (6, 'Sixth year'),
+    ]
+
     user = models.OneToOneField(
         User,
         on_delete=models.CASCADE,
         related_name='profile'
     )
+
     university = models.CharField(max_length=250)
+
     registration_number = models.CharField(
         max_length=100,
         unique=True
     )
+
     phone_number = models.CharField(max_length=15)
 
-    # Email verification
+    # Personal and academic information
+    age = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        validators=[
+            MinValueValidator(16),
+            MaxValueValidator(100)
+        ]
+    )
+
+    gender = models.CharField(
+        max_length=30,
+        choices=GENDER_CHOICES,
+        blank=True
+    )
+
+    course = models.CharField(
+        max_length=200,
+        blank=True
+    )
+
+    year_of_study = models.PositiveIntegerField(
+        choices=YEAR_CHOICES,
+        null=True,
+        blank=True
+    )
+
+    bio = models.CharField(
+        max_length=300,
+        blank=True
+    )
+
+    profile_photo = models.ImageField(
+        upload_to='profile_photos/',
+        null=True,
+        blank=True
+    )
+
+    # University email verification
     is_verified = models.BooleanField(default=False)
+
     verification_code = models.CharField(
         max_length=6,
         blank=True,
         null=True
     )
+
     verification_code_created_at = models.DateTimeField(
         blank=True,
         null=True
@@ -29,25 +91,131 @@ class StudentProfile(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.university}"
-# Roommate & Lifestyle Preferences for Matching
+
+
+# 2. Roommate and Lifestyle Preferences
 class Preferences(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='preferences')
-    budget_max = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
-    preferred_location = models.CharField(max_length=200, default='', blank=True)
-    cleanliness_level = models.IntegerField(default=3)  # Scale 1 to 5
-    study_habits = models.CharField(max_length=50, default='Flexible', blank=True)
+
+    NOISE_LEVEL_CHOICES = [
+        ('quiet', 'Mostly quiet'),
+        ('moderate', 'Moderate noise is okay'),
+        ('lively', 'Lively environment'),
+    ]
+
+    SLEEP_SCHEDULE_CHOICES = [
+        ('early', 'Early sleeper'),
+        ('late', 'Night owl'),
+        ('flexible', 'Flexible'),
+    ]
+
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='preferences'
+    )
+
+    budget_max = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0.00
+    )
+
+    preferred_location = models.CharField(
+        max_length=200,
+        default='',
+        blank=True
+    )
+
+    cleanliness_level = models.IntegerField(default=3)
+
+    study_habits = models.CharField(
+        max_length=50,
+        default='Flexible',
+        blank=True
+    )
+
     smoking_allowed = models.BooleanField(default=False)
+
     guests_allowed = models.BooleanField(default=True)
+
+    # Additional lifestyle preferences
+    noise_level = models.CharField(
+        max_length=20,
+        choices=NOISE_LEVEL_CHOICES,
+        blank=True
+    )
+
+    sleep_schedule = models.CharField(
+        max_length=20,
+        choices=SLEEP_SCHEDULE_CHOICES,
+        blank=True
+    )
+
+    pets_allowed = models.BooleanField(
+        null=True,
+        blank=True
+    )
 
     class Meta:
         verbose_name_plural = "Preferences"
 
-
     def __str__(self):
         return f"Preferences for {self.user.username}"
 
-# Accommodation Listings
+
+# 3. Student Identity Verification
+class StudentVerification(models.Model):
+
+    STATUS_CHOICES = [
+        ('pending', 'Pending review'),
+        ('approved', 'Approved'),
+        ('rejected', 'Rejected'),
+    ]
+
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='student_verification'
+    )
+
+    student_id = models.ImageField(
+        upload_to='student_verification/ids/'
+    )
+
+    selfie_with_id = models.ImageField(
+        upload_to='student_verification/selfies/'
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='pending'
+    )
+
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    reviewed_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    reviewed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='verification_reviews'
+    )
+
+    rejection_reason = models.TextField(blank=True)
+
+    def __str__(self):
+        return f"{self.user.username} - {self.status}"
+
+
+# 4. Accommodation Listings
 class RoomListing(models.Model):
+
     PROPERTY_TYPES = [
         ('bedsitter', 'Bedsitter'),
         ('one_bedroom', '1 Bedroom'),
@@ -132,5 +300,3 @@ class RoomListing(models.Model):
 
     def __str__(self):
         return f"{self.title} - KES {self.rent_per_person}/person"
-
-# Create your models here.

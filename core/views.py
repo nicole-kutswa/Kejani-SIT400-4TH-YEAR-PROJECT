@@ -1,3 +1,12 @@
+import secrets
+from django.db import transaction
+from rest_framework.parsers import MultiPartParser, FormParser
+
+from .models import StudentVerification
+
+from django.core.mail import send_mail
+from django.conf import settings
+
 from rest_framework import generics, status, permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -11,12 +20,13 @@ from .ml.predictor import predict_compatibility
 
 from .models import StudentProfile, Preferences, RoomListing
 from .serializers import (
-    RegisterSerializer, 
-    UserSerializer, 
-    PreferencesSerializer, 
+    RegisterSerializer,
+    UserSerializer,
+    StudentProfileSerializer,
+    PreferencesSerializer,
     RoomListingSerializer,
-    MatchSerializer
-
+    MatchSerializer,
+    StudentVerificationSerializer
 )
 
 # 1. User Registration Endpoint
@@ -146,7 +156,172 @@ class PreferencesView(generics.RetrieveUpdateAPIView):
         preferences, _ = Preferences.objects.get_or_create(user=self.request.user)
         return preferences
 
-# 5. Room Listings Endpoints (List all or Create new)
+
+
+# 5 Complete student onboarding
+class OnboardingView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request):
+
+        user = request.user
+
+        # 1. Check that required onboarding information exists
+        required_fields = [
+            'full_name',
+            'age',
+            'gender',
+            'course',
+            'year_of_study',
+            'preferred_location',
+            'budget_max',
+            'cleanliness_level',
+            'study_habits',
+            'smoking_allowed',
+            'guests_allowed',
+            'student_id',
+            'selfie_with_id',
+        ]
+
+        missing_fields = [
+            field for field in required_fields
+            if not request.data.get(field)
+        ]
+
+        if missing_fields:
+            return Response(
+                {
+                    'error': 'Some required onboarding information is missing.',
+                    'missing_fields': missing_fields
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # 2. Split the full name into first and last names
+        full_name = request.data.get('full_name').strip()
+        name_parts = full_name.split()
+
+        if len(name_parts) < 2:
+            return Response(
+                {'error': 'Please provide your first and last name.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        first_name = name_parts[0]
+        last_name = ' '.join(name_parts[1:])
+
+        # 3. Prepare profile information
+        profile_data = {
+            'age': request.data.get('age'),
+            'gender': request.data.get('gender'),
+            'course': request.data.get('course'),
+            'year_of_study': request.data.get('year_of_study'),
+            'bio': request.data.get('bio', ''),
+        }
+
+        if request.FILES.get('profile_photo'):
+            profile_data['profile_photo'] = request.FILES['profile_photo']
+
+        # 4. Prepare roommate preferences
+        preferences_data = {
+            'preferred_location': request.data.get('preferred_location'),
+            'budget_max': request.data.get('budget_max'),
+            'cleanliness_level': request.data.get('cleanliness_level'),
+            'study_habits': request.data.get('study_habits'),
+            'smoking_allowed': request.data.get('smoking_allowed'),
+            'guests_allowed': request.data.get('guests_allowed'),
+            'noise_level': request.data.get('noise_level', ''),
+            'sleep_schedule': request.data.get('sleep_schedule', ''),
+            'pets_allowed': request.data.get('pets_allowed') or None,
+        }
+
+        # 5. Validate the submitted information
+        profile_serializer = StudentProfileSerializer(
+            user.profile,
+            data=profile_data,
+            partial=True
+        )
+
+        preferences, _ = Preferences.objects.get_or_create(
+            user=user
+        )
+
+        preferences_serializer = PreferencesSerializer(
+            preferences,
+            data=preferences_data,
+            partial=True
+        )
+
+        verification = StudentVerification.objects.filter(
+            user=user
+        ).first()
+
+        if verification and verification.status == 'approved':
+            return Response(
+                {'error': 'Your student identity has already been approved.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        verification_serializer = StudentVerificationSerializer(
+            verification,
+            data={
+                'student_id': request.FILES.get('student_id'),
+                'selfie_with_id': request.FILES.get('selfie_with_id'),
+            },
+            partial=bool(verification)
+        )
+
+        if not profile_serializer.is_valid():
+            return Response(
+                {'profile_errors': profile_serializer.errors},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if not preferences_serializer.is_valid():
+            return Response(
+                {'preferences_errors': preferences_serializer.errors},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if not verification_serializer.is_valid():
+            return Response(
+                {'verification_errors': verification_serializer.errors},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # 6. Save all onboarding information together
+        with transaction.atomic():
+
+            user.first_name = first_name
+            user.last_name = last_name
+            user.save()
+
+            profile_serializer.save()
+            preferences_serializer.save()
+
+            if verification:
+                verification.status = 'pending'
+                verification.reviewed_at = None
+                verification.reviewed_by = None
+                verification.rejection_reason = ''
+                verification.save()
+
+            verification_serializer.save(
+                user=user,
+                status='pending'
+            )
+
+        return Response(
+            {
+                'message': 'Onboarding completed successfully. Your student identity is pending administrator review.',
+                'verification_status': 'pending'
+            },
+            status=status.HTTP_201_CREATED
+        )
+
+
+# 6. Room Listings Endpoints (List all or Create new)
 class RoomListingListCreateView(generics.ListCreateAPIView):
     queryset = RoomListing.objects.filter(is_active=True).order_by('-created_at')
     serializer_class = RoomListingSerializer
@@ -235,3 +410,64 @@ class MatchesView(generics.ListAPIView):
 
         return matches
 
+class ResendVerificationCodeView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        email = request.data.get('email', '').strip().lower()
+
+        if not email:
+            return Response(
+                {'detail': 'Email address is required.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            user = User.objects.get(email__iexact=email)
+            profile = user.profile
+
+        except (User.DoesNotExist, StudentProfile.DoesNotExist):
+            return Response(
+                {'detail': 'If this account exists, a new code will be sent.'},
+                status=status.HTTP_200_OK
+            )
+
+        if profile.is_verified:
+            return Response(
+                {'detail': 'This account has already been verified.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Generate a fresh six-digit code
+        verification_code = f"{secrets.randbelow(1000000):06d}"
+
+        # Save the new code and its creation time
+        profile.verification_code = verification_code
+        profile.verification_code_created_at = timezone.now()
+        profile.save()
+
+        # Send the verification email
+        send_mail(
+            subject='Verify your Kejani account',
+            message=f"""
+Hello {user.first_name},
+
+Your new Kejani verification code is:
+
+{verification_code}
+
+Enter this code in Kejani to verify your account.
+
+This code expires in 10 minutes.
+
+If you did not request this code, please ignore this email.
+            """,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[user.email],
+            fail_silently=False,
+        )
+
+        return Response(
+            {'detail': 'A new verification code has been sent.'},
+            status=status.HTTP_200_OK
+        )

@@ -1,12 +1,18 @@
 from rest_framework import serializers
 from django.contrib.auth.models import User
-from .models import StudentProfile, Preferences, RoomListing
+from .models import (
+    StudentProfile,
+    Preferences,
+    RoomListing,
+    StudentVerification
+)
 import random
 from django.utils import timezone
 from django.core.mail import send_mail
 from django.conf import settings
 
 # 1. User & Student Profile Serializers
+
 class StudentProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = StudentProfile
@@ -14,12 +20,21 @@ class StudentProfileSerializer(serializers.ModelSerializer):
             'university',
             'registration_number',
             'phone_number',
-            'is_verified'
+            'age',
+            'gender',
+            'course',
+            'year_of_study',
+            'bio',
+            'profile_photo',
+            'is_verified',
         ]
-        read_only_fields = [ 'university', 
-                            'registration_number', 
-                            'is_verified' 
-                            ]
+
+        read_only_fields = [
+            'university',
+            'registration_number',
+            'is_verified',
+        ]
+
 
 class UserSerializer(serializers.ModelSerializer):
     profile = StudentProfileSerializer(required=False)
@@ -34,24 +49,24 @@ class UserSerializer(serializers.ModelSerializer):
             'last_name',
             'profile'
         ]
+
         read_only_fields = ['username', 'email']
 
     def update(self, instance, validated_data):
-        # Get profile data if it was included in the request
         profile_data = validated_data.pop('profile', None)
 
-        # Update User fields
         instance.first_name = validated_data.get(
             'first_name',
             instance.first_name
         )
+
         instance.last_name = validated_data.get(
             'last_name',
             instance.last_name
         )
+
         instance.save()
 
-        # Update StudentProfile fields
         if profile_data:
             profile = instance.profile
 
@@ -61,6 +76,7 @@ class UserSerializer(serializers.ModelSerializer):
             profile.save()
 
         return instance
+
 
 # 2. Registration Serializer
 class RegisterSerializer(serializers.ModelSerializer):
@@ -141,6 +157,7 @@ If you did not create this account, please ignore this email.
         return user
 
 # 3. Preferences Serializer
+
 class PreferencesSerializer(serializers.ModelSerializer):
     class Meta:
         model = Preferences
@@ -153,7 +170,11 @@ class PreferencesSerializer(serializers.ModelSerializer):
             'study_habits',
             'smoking_allowed',
             'guests_allowed',
+            'noise_level',
+            'sleep_schedule',
+            'pets_allowed',
         ]
+
         read_only_fields = ['id', 'user']
 
     def validate_budget_max(self, value):
@@ -171,6 +192,27 @@ class PreferencesSerializer(serializers.ModelSerializer):
             )
 
         return value
+
+# Student Verification Serializer
+class StudentVerificationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = StudentVerification
+        fields = [
+            'student_id',
+            'selfie_with_id',
+            'status',
+            'submitted_at',
+            'reviewed_at',
+            'rejection_reason',
+        ]
+
+        read_only_fields = [
+            'status',
+            'submitted_at',
+            'reviewed_at',
+            'rejection_reason',
+        ]
+
 
 # 4. Room Listing Serializer
 class RoomListingSerializer(serializers.ModelSerializer):

@@ -56,6 +56,7 @@
                 <input
                     type="text"
                     id="fullName"
+                    name="full_name"
                     class="form-control"
                     placeholder="e.g. Nicole Wanjiru"
                     autocomplete="name"
@@ -65,10 +66,58 @@
             </div>
 
             <div class="form-group">
+                <label for="university">University</label>
+                <input
+                    type="text"
+                    id="university"
+                    name="university"
+                    class="form-control form-control-readonly"
+                    value="Kenyatta University"
+                    readonly
+                    required
+                >
+                <small class="field-hint">
+                    Kejani is currently available exclusively for KU students.
+                </small>
+                <small class="field-error" id="universityError"></small>
+            </div>
+
+            <div class="form-row-two">
+                <div class="form-group">
+                    <label for="regNumber">Registration number</label>
+                    <input
+                        type="text"
+                        id="regNumber"
+                        name="registration_number"
+                        class="form-control"
+                        placeholder="e.g. J31/4468/2023"
+                        autocomplete="off"
+                        required
+                    >
+                    <small class="field-error" id="regNumberError"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="phoneNumber">Phone number</label>
+                    <input
+                        type="tel"
+                        id="phoneNumber"
+                        name="phone_number"
+                        class="form-control"
+                        placeholder="e.g. 0712345678"
+                        autocomplete="tel"
+                        required
+                    >
+                    <small class="field-error" id="phoneError"></small>
+                </div>
+            </div>
+
+            <div class="form-group">
                 <label for="registerEmail">University email</label>
                 <input
                     type="email"
                     id="registerEmail"
+                    name="email"
                     class="form-control"
                     placeholder="you@students.ku.ac.ke"
                     autocomplete="email"
@@ -83,6 +132,7 @@
                     <input
                         type="password"
                         id="registerPassword"
+                        name="password"
                         class="form-control"
                         placeholder="At least 8 characters"
                         autocomplete="new-password"
@@ -104,6 +154,7 @@
                     <input
                         type="password"
                         id="confirmPassword"
+                        name="confirm_password"
                         class="form-control"
                         placeholder="Re-enter your password"
                         autocomplete="new-password"
@@ -117,7 +168,7 @@
             </div>
 
             <label class="checkbox-row">
-                <input type="checkbox" id="termsAccepted">
+                <input type="checkbox" id="termsAccepted" name="terms_accepted">
                 <span>
                     I agree to the
                     <a href="#" class="inline-link">Terms of Service</a>

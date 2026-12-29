@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accommodation Listings | Kejani</title>
+
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="listings-page">
+
+    <!-- Navigation -->
+    <header class="dashboard-navbar">
+        <a href="discover.html" class="dashboard-logo">Kejani<span>.</span></a>
+
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation">
+            <span class="hamburger-bar"></span>
+            <span class="hamburger-bar"></span>
+            <span class="hamburger-bar"></span>
+        </button>
+
+        <nav class="dashboard-nav-links" id="dashboardNav">
+            <a href="discover.html">Discover</a>
+            <a href="matches.html">Matches</a>
+            <a href="listings.html" class="active">Listings</a>
+            <a href="messages.html">Messages</a>
+        </nav>
+
+        <div class="dashboard-nav-actions">
+            <button class="notification-button" id="notificationButton" aria-label="Notifications">
+                <a href="messages.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                </a>
+                <span class="notification-dot"></span>
+            </button>
+
+            <a href="my_profile.html" class="dashboard-user">
+                <div class="dashboard-user">
+                    <div class="user-avatar">N</div>
+                    <div class="user-info">
+                        <strong>Nicole</strong>
+                        <span>KU Student</span>
+                    </div>
+                </div>
+            </a>
+
+            <a href="login.html" class="dashboard-logout">Log out</a>
+        </div>
+    </header>
+
+    <main class="listings-container">
+
+        <!-- Page Header -->
+        <section class="listings-header">
+            <div>
+                <p class="dashboard-eyebrow">VERIFIED HOUSING</p>
+                <h1>Available accommodation</h1>
+                <p class="listings-subtitle">
+                    Browse vetted bedsitters, single rooms, and shared apartments near Kenyatta University.
+                </p>
+            </div>
+
+            <div class="listings-header-meta">
+                <span class="results-count" id="resultsCount">6 properties</span>
+                <a href="post_room.html" class="btn-primary-purple">Post a room</a>
+            </div>
+
+        </section>
+
+        <!-- Layout: Sidebar Filters + Listings Grid -->
+        <div class="listings-layout">
+
+            <!-- Filters Sidebar -->
+            <aside class="listings-filters" aria-label="Filter listings">
+                <div class="filters-header">
+                    <h2>Filters</h2>
+                    <button type="button" class="filters-reset-btn" id="resetListingsFilters">Reset</button>
+                </div>
+
+                <div class="filter-group">
+                    <label for="listingSearchInput">Search keyword</label>
+                    <input type="text" id="listingSearchInput" placeholder="Road, estate, or feature...">
+                </div>
+
+                <div class="filter-group">
+                    <label for="listingLocationFilter">Location</label>
+                    <select id="listingLocationFilter">
+                        <option value="">All locations</option>
+                        <option value="Githurai">Githurai</option>
+                        <option value="Roysambu">Roysambu</option>
+                        <option value="Kahawa Wendani">Kahawa Wendani</option>
+                        <option value="Juja">Juja</option>
+                        <option value="Kasarani">Kasarani</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="listingTypeFilter">Room type</label>
+                    <select id="listingTypeFilter">
+                        <option value="">All types</option>
+                        <option value="Bedsitter">Bedsitter</option>
+                        <option value="Shared apartment">Shared apartment</option>
+                        <option value="Single room">Single room</option>
+                        <option value="1 Bedroom">1 Bedroom</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <div class="range-label-row">
+                        <label for="listingBudgetRange">Max monthly rent</label>
+                        <strong id="budgetValueDisplay">KSh 12,000</strong>
+                    </div>
+                    <input type="range" id="listingBudgetRange" min="4000" max="15000" step="500" value="12000">
+                </div>
+
+                <div class="filter-group">
+                    <span class="filter-group-title">Amenities</span>
+                    <label class="checkbox-row">
+                        <input type="checkbox" class="amenity-filter" value="Furnished">
+                        <span>Furnished</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" class="amenity-filter" value="Wi-Fi">
+                        <span>Wi-Fi included</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" class="amenity-filter" value="Water 24/7">
+                        <span>Water 24/7</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" class="amenity-filter" value="Security">
+                        <span>24hr security</span>
+                    </label>
+                </div>
+
+                <div class="filter-group filter-toggles">
+                    <label class="toggle-row">
+                        <span>Verified posters only</span>
+                        <input type="checkbox" id="verifiedOnlyFilter">
+                    </label>
+                    <label class="toggle-row">
+                        <span>Saved only</span>
+                        <input type="checkbox" id="savedOnlyFilter">
+                    </label>
+                </div>
+            </aside>
+
+            <!-- Listings Content -->
+            <section class="listings-content">
+
+                <!-- Top Sort Bar -->
+                <div class="listings-sort-bar">
+                    <p class="sort-summary" id="sortSummary">Showing all available listings</p>
+                    <div class="listings-sort-control">
+                        <label for="listingSortSelect">Sort by:</label>
+                        <select id="listingSortSelect">
+                            <option value="featured">Featured</option>
+                            <option value="rent-asc">Rent: Low to High</option>
+                            <option value="rent-desc">Rent: High to Low</option>
+                            <option value="distance">Closest to campus</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Grid -->
+                <div class="listings-grid" id="listingsGrid">
+                    <!-- Rendered via JS -->
+                </div>
+
+                <!-- Empty State -->
+                <div class="listings-empty-state" id="listingsEmptyState" hidden>
+                    <h3>No listings match your filters</h3>
+                    <p>Try raising your maximum budget or clearing one of your selected amenities.</p>
+                    <button type="button" class="btn-reset-empty" id="emptyResetBtn">Clear all filters</button>
+                </div>
+
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Property Detail Modal -->
+    <div class="property-modal-overlay" id="propertyModal" hidden aria-hidden="true">
+        <div class="property-modal-card" role="dialog" aria-modal="true" aria-labelledby="propModalTitle">
+            <button class="modal-close-btn" id="propModalCloseBtn" aria-label="Close modal">Close</button>
+
+            <div class="prop-modal-photo">
+                <img id="propModalImage" src="" alt="Property photo">
+                <span class="prop-modal-tag" id="propModalType">Bedsitter</span>
+            </div>
+
+            <div class="prop-modal-body">
+                <div class="prop-modal-top">
+                    <span class="prop-verified-badge" id="propModalVerified">Verified poster</span>
+                    <span class="prop-distance" id="propModalDistance">0.8 km from KU</span>
+                </div>
+
+                <h2 id="propModalTitle">Property Title</h2>
+                <p class="prop-modal-location" id="propModalLocation">Location</p>
+                <p class="prop-modal-price" id="propModalPrice">KSh 6,500 <span>/ month</span></p>
+
+                <p class="prop-modal-desc" id="propModalDesc"></p>
+
+                <div class="prop-modal-section">
+                    <h3>Amenities &amp; details</h3>
+                    <div class="prop-amenities-list" id="propModalAmenities"></div>
+                </div>
+
+                <div class="prop-modal-section">
+                    <h3>Deposit &amp; terms</h3>
+                    <div class="prop-terms-grid" id="propModalTerms"></div>
+                </div>
+
+                <div class="prop-modal-actions">
+                    <button type="button" class="prop-btn-primary" id="propModalContactBtn">Message landlord / poster</button>
+                    <button type="button" class="prop-btn-secondary" id="propModalSaveBtn">Save listing</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="dashboard-footer">
+        <a href="discover.html" class="dashboard-logo">Kejani<span>.</span></a>
+        <p>Helping KU students find a place to call home.</p>
+        <span>&copy; 2026 Kejani. All rights reserved.</span>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,15 +1,15 @@
 from django.urls import path
 from .views import (
-    RegisterView, 
+    RegisterView,
     LoginView,
     VerifyEmailView,
-    UserProfileView, 
-    PreferencesView, 
+    ResendVerificationCodeView,
+    UserProfileView,
+    PreferencesView,
+    OnboardingView,
     RoomListingListCreateView,
     RoomListingDetailView,
     MatchesView
-
-
 )
 
 urlpatterns = [
@@ -21,4 +21,6 @@ urlpatterns = [
     path('listings/', RoomListingListCreateView.as_view(), name='room-listings'),
     path('listings/<int:pk>/', RoomListingDetailView.as_view(), name='room-listing-detail'),
     path('matches/', MatchesView.as_view(), name='matches'),
+    path('auth/resend-code/', ResendVerificationCodeView.as_view(), name='resend-verification-code'),
+    path('onboarding/', OnboardingView.as_view(), name='onboarding'),
 ]
