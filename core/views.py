@@ -2,7 +2,7 @@ import secrets
 from django.db import transaction
 from rest_framework.parsers import MultiPartParser, FormParser
 
-from .models import StudentVerification
+from .models import StudentVerification, StudentInteraction
 
 from django.core.mail import send_mail
 from django.conf import settings
@@ -19,6 +19,7 @@ from .matching import create_pair_features
 from .ml.predictor import predict_compatibility
 
 from .models import StudentProfile, Preferences, RoomListing
+
 from .serializers import (
     RegisterSerializer,
     UserSerializer,
@@ -26,7 +27,10 @@ from .serializers import (
     PreferencesSerializer,
     RoomListingSerializer,
     MatchSerializer,
-    StudentVerificationSerializer
+    StudentVerificationSerializer,
+    StudentInteractionSerializer,
+    DiscoverStudentSerializer
+
 )
 
 # 1. User Registration Endpoint
@@ -357,6 +361,128 @@ class RoomListingDetailView(generics.RetrieveUpdateDestroyAPIView):
             )
 
         instance.delete()
+
+
+# Discover Students Endpoint
+class DiscoverView(generics.ListAPIView):
+    serializer_class = DiscoverStudentSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        current_user = self.request.user
+
+        # 1. Check that the current student is eligible to use Discover
+        if not StudentProfile.objects.filter(
+            user=current_user,
+            is_verified=True
+        ).exists():
+            return Preferences.objects.none()
+
+        if not StudentVerification.objects.filter(
+            user=current_user,
+            status='approved'
+        ).exists():
+            return Preferences.objects.none()
+
+        # 2. Get the current student's preferences
+        try:
+            current_preferences = current_user.preferences
+        except Preferences.DoesNotExist:
+            return Preferences.objects.none()
+
+        # 3. Find students already liked or passed by the current student
+        previously_swiped = StudentInteraction.objects.filter(
+            student=current_user
+        ).values_list('target_student_id', flat=True)
+
+        # 4. Retrieve eligible students with completed profiles
+        other_preferences = Preferences.objects.filter(
+            user__profile__is_verified=True,
+            user__student_verification__status='approved',
+            user__profile__age__isnull=False
+        ).exclude(
+            user=current_user
+        ).exclude(
+            user_id__in=previously_swiped
+        ).select_related(
+            'user',
+            'user__profile',
+            'user__student_verification'
+        )
+
+        discover_students = []
+
+        # 5. Calculate compatibility for each student
+        for preferences in other_preferences:
+
+            features = create_pair_features(
+                current_preferences,
+                preferences
+            )
+
+            result = predict_compatibility(features)
+
+            preferences.match_score = round(
+                result['probability'] * 100
+            )
+
+            # Describe the overall ML prediction
+            if preferences.match_score >= 60:
+                preferences.compatibility = 'Compatible'
+            elif preferences.match_score >= 30:
+                preferences.compatibility = 'Moderately compatible'
+            else:
+                preferences.compatibility = 'Low predicted compatibility'
+
+            # 6. Calculate individual preference similarities
+            budget_a = float(current_preferences.budget_max)
+            budget_b = float(preferences.budget_max)
+
+            largest_budget = max(budget_a, budget_b, 1)
+
+            preferences.compatibility_details = {
+                'location': (
+                    100 if features['location_same'] else 0
+                ),
+                'budget': round(
+                    max(
+                        0,
+                        100 - (
+                            features['budget_difference']
+                            / largest_budget * 100
+                        )
+                    )
+                ),
+                'cleanliness': round(
+                    max(
+                        0,
+                        100 - (
+                            features['cleanliness_difference'] * 25
+                        )
+                    )
+                ),
+                'study_habits': (
+                    100 if features['study_habits_same'] else 0
+                ),
+                'smoking': (
+                    100 if features['smoking_same'] else 0
+                ),
+                'guests': (
+                    100 if features['guests_same'] else 0
+                )
+            }
+
+            discover_students.append(preferences)
+
+        # 7. Rank students by ML compatibility score
+        discover_students.sort(
+            key=lambda student: (
+                -student.match_score,
+                student.user.username.lower()
+            )
+        )
+
+        return discover_students
 
 
 class MatchesView(generics.ListAPIView):

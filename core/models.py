@@ -300,3 +300,44 @@ class RoomListing(models.Model):
 
     def __str__(self):
         return f"{self.title} - KES {self.rent_per_person}/person"
+
+
+# 5. Student Likes and Passes
+class StudentInteraction(models.Model):
+
+    ACTION_CHOICES = [
+        ('like', 'Like'),
+        ('pass', 'Pass'),
+    ]
+
+    student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='sent_interactions'
+    )
+
+    target_student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='received_interactions'
+    )
+
+    action = models.CharField(
+        max_length=10,
+        choices=ACTION_CHOICES
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('student', 'target_student')
+        ordering = ['-updated_at']
+
+    def __str__(self):
+        return (
+            f"{self.student.username} "
+            f"{self.action} "
+            f"{self.target_student.username}"
+        )

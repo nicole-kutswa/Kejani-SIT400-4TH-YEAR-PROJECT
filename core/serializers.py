@@ -4,7 +4,8 @@ from .models import (
     StudentProfile,
     Preferences,
     RoomListing,
-    StudentVerification
+    StudentVerification,
+    StudentInteraction
 )
 import random
 from django.utils import timezone
@@ -36,8 +37,11 @@ class StudentProfileSerializer(serializers.ModelSerializer):
         ]
 
 
+
 class UserSerializer(serializers.ModelSerializer):
     profile = StudentProfileSerializer(required=False)
+
+    verification_status = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -47,10 +51,21 @@ class UserSerializer(serializers.ModelSerializer):
             'email',
             'first_name',
             'last_name',
-            'profile'
+            'profile',
+            'verification_status'
         ]
 
-        read_only_fields = ['username', 'email']
+        read_only_fields = ['username', 'email', 'verification_status']
+
+    def get_verification_status(self, obj):
+        verification = StudentVerification.objects.filter(
+            user=obj
+        ).first()
+
+        if verification:
+            return verification.status
+
+        return None
 
     def update(self, instance, validated_data):
         profile_data = validated_data.pop('profile', None)
@@ -250,6 +265,7 @@ class RoomListingSerializer(serializers.ModelSerializer):
             'created_at',
         ]
 
+# 5. Match Serializer
 class MatchSerializer(serializers.ModelSerializer):
     username = serializers.CharField(source='user.username')
     match_score = serializers.IntegerField()
@@ -271,4 +287,88 @@ class MatchSerializer(serializers.ModelSerializer):
             'username',
             'match_score',
             'compatibility',
+        ]
+
+# 6. Student Interaction Serializer
+
+class StudentInteractionSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = StudentInteraction
+        fields = [
+            'id',
+            'student',
+            'target_student',
+            'action',
+            'created_at',
+            'updated_at',
+        ]
+
+        read_only_fields = [
+            'id',
+            'student',
+            'created_at',
+            'updated_at',
+        ]
+
+    def validate_target_student(self, value):
+        request = self.context.get('request')
+
+        if request and value == request.user:
+            raise serializers.ValidationError(
+                "You cannot interact with your own profile."
+            )
+
+        return value
+
+
+# 7. Discover Student Serializer
+
+class DiscoverStudentSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source='user.username')
+    first_name = serializers.CharField(source='user.first_name')
+    last_name = serializers.CharField(source='user.last_name')
+
+    age = serializers.IntegerField(source='user.profile.age')
+    gender = serializers.CharField(source='user.profile.gender')
+    course = serializers.CharField(source='user.profile.course')
+    year_of_study = serializers.IntegerField(
+        source='user.profile.year_of_study'
+    )
+    bio = serializers.CharField(source='user.profile.bio')
+    profile_photo = serializers.ImageField(
+        source='user.profile.profile_photo',
+        read_only=True
+    )
+
+    match_score = serializers.IntegerField()
+    compatibility = serializers.CharField()
+
+    compatibility_details = serializers.DictField()
+
+    class Meta:
+        model = Preferences
+        fields = [
+            'user',
+            'username',
+            'first_name',
+            'last_name',
+            'age',
+            'gender',
+            'course',
+            'year_of_study',
+            'bio',
+            'profile_photo',
+            'budget_max',
+            'preferred_location',
+            'cleanliness_level',
+            'study_habits',
+            'smoking_allowed',
+            'guests_allowed',
+            'noise_level',
+            'sleep_schedule',
+            'pets_allowed',
+            'match_score',
+            'compatibility',
+            'compatibility_details',
         ]

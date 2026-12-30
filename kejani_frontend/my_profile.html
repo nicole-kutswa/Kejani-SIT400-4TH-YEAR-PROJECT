@@ -1,355 +1,535 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Profile | Kejani</title>
 
-    <link rel="stylesheet" href="css/styles.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-</head>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
 
-<body class="profile-page">
-
+  <body class="profile-page">
     <!-- Navigation -->
     <header class="dashboard-navbar">
-        <a href="discover.html" class="dashboard-logo">Kejani<span>.</span></a>
+      <a href="discover.html" class="dashboard-logo">Kejani<span>.</span></a>
 
-        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation">
-            <span class="hamburger-bar"></span>
-            <span class="hamburger-bar"></span>
-            <span class="hamburger-bar"></span>
+      <button
+        class="mobile-menu-toggle"
+        id="mobileMenuToggle"
+        aria-label="Toggle navigation"
+      >
+        <span class="hamburger-bar"></span>
+        <span class="hamburger-bar"></span>
+        <span class="hamburger-bar"></span>
+      </button>
+
+      <nav class="dashboard-nav-links" id="dashboardNav">
+        <a href="discover.html">Discover</a>
+        <a href="matches.html">Matches</a>
+        <a href="listings.html">Listings</a>
+        <a href="messages.html">Messages</a>
+      </nav>
+
+      <div class="dashboard-nav-actions">
+        <button
+          class="notification-button"
+          id="notificationButton"
+          aria-label="Notifications"
+        >
+          <a href="messages.html">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </a>
+          <span class="notification-dot"></span>
         </button>
 
-        <nav class="dashboard-nav-links" id="dashboardNav">
-            <a href="discover.html">Discover</a>
-            <a href="matches.html">Matches</a>
-            <a href="listings.html">Listings</a>
-            <a href="messages.html">Messages</a>
-        </nav>
+        <a
+          href="my_profile.html"
+          class="dashboard-user active-profile-link"
+          aria-current="page"
+        >
+          <div class="user-avatar" id="navUserAvatar">S</div>
+          <div class="user-info">
+            <strong id="navUserName">Student</strong>
+            <span>KU Student</span>
+          </div>
+        </a>
 
-        <div class="dashboard-nav-actions">
-            <button class="notification-button" id="notificationButton" aria-label="Notifications">
-                <a href="messages.html">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                    </svg>
-                </a>
-                <span class="notification-dot"></span>
-            </button>
-
-            <a href="my_profile.html" class="dashboard-user active-profile-link" aria-current="page">
-                <div class="user-avatar">N</div>
-                <div class="user-info">
-                    <strong>Nicole</strong>
-                    <span>KU Student</span>
-                </div>
-            </a>
-
-            <a href="login.html" class="dashboard-logout">Log out</a>
-        </div>
+        <a href="login.html" class="dashboard-logout">Log out</a>
+      </div>
     </header>
 
     <main class="profile-container">
-
-        <!-- Profile Header Card -->
-        <section class="profile-hero-card">
-            <div class="profile-hero-left">
-                <div class="profile-large-avatar" id="profileAvatarInitial">N</div>
-                <div class="profile-hero-info">
-                    <div class="profile-name-row">
-                        <h1 id="profileFullName">Nicole Wanjiru</h1>
-                        <span class="profile-verified-badge">Verified Student</span>
-                    </div>
-                    <p class="profile-academic" id="profileAcademic">Kenyatta University &middot; BSc Information Technology, 4th year</p>
-                    <p class="profile-email">nicole@students.ku.ac.ke</p>
-                    <p class="profile-bio" id="profileBio">
-                        Fourth-year IT student looking for a clean, quiet, and affordable space near campus. I value mutual respect, tidy shared areas, and good Wi-Fi.
-                    </p>
-                </div>
+      <!-- Profile Header Card -->
+      <section class="profile-hero-card">
+        <div class="profile-hero-left">
+          <div class="profile-large-avatar" id="profileAvatarInitial">N</div>
+          <div class="profile-hero-info">
+            <div class="profile-name-row">
+              <h1 id="profileFullName">Nicole Wanjiru</h1>
+              <span
+                class="profile-verified-badge"
+                id="profileVerifiedBadge"
+                hidden
+                >Verified Student</span
+              >
             </div>
-
-            <div class="profile-hero-actions">
-                <button type="button" class="btn-edit-profile" id="openEditProfileBtn">Edit profile</button>
-                <a href="onboarding.html" class="btn-secondary-link">Update verification</a>
-            </div>
-        </section>
-
-        <!-- Profile Summary Stats -->
-        <section class="profile-stats-row">
-            <div class="profile-stat-box">
-                <span>Profile status</span>
-                <strong>Verified</strong>
-            </div>
-            <div class="profile-stat-box">
-                <span>Posted listings</span>
-                <strong id="postedListingsCount">2</strong>
-            </div>
-            <div class="profile-stat-box">
-                <span>Active matches</span>
-                <strong>4</strong>
-            </div>
-            <div class="profile-stat-box">
-                <span>Max budget</span>
-                <strong id="statBudgetDisplay">KSh 8,000</strong>
-            </div>
-        </section>
-
-        <!-- Tabs -->
-        <div class="profile-tabs" role="tablist">
-            <button type="button" class="profile-tab active" data-tab="preferencesTab" role="tab" aria-selected="true">
-                Roommate preferences
-            </button>
-            <button type="button" class="profile-tab" data-tab="listingsTab" role="tab" aria-selected="false">
-                My posted listings (<span id="tabListingsCount">2</span>)
-            </button>
+            <p class="profile-academic" id="profileAcademic">
+              Kenyatta University &middot; BSc Information Technology, 4th year
+            </p>
+            <p class="profile-email" id="profileEmail">
+              student@students.ku.ac.ke
+            </p>
+            <p class="profile-bio" id="profileBio">
+              Fourth-year IT student looking for a clean, quiet, and affordable
+              space near campus. I value mutual respect, tidy shared areas, and
+              good Wi-Fi.
+            </p>
+          </div>
         </div>
 
-        <!-- Tab 1: Preferences -->
-        <section class="profile-tab-panel active" id="preferencesTab" role="tabpanel">
-            <div class="panel-header-row">
-                <div>
-                    <h2>Your roommate preferences</h2>
-                    <p>These power your compatibility score on Discover and Matches.</p>
-                </div>
-                <button type="button" class="btn-outline-purple" id="openEditPrefsBtn">Edit preferences</button>
-            </div>
+        <div class="profile-hero-actions">
+          <button
+            type="button"
+            class="btn-edit-profile"
+            id="openEditProfileBtn"
+          >
+            Edit profile
+          </button>
+          <a href="onboarding.html" class="btn-secondary-link"
+            >Update verification</a
+          >
+        </div>
+      </section>
 
-            <div class="preferences-grid" id="preferencesGrid">
-                <!-- Populated by JS -->
-            </div>
-        </section>
+      <!-- Profile Summary Stats -->
+      <section class="profile-stats-row">
+        <div class="profile-stat-box">
+          <span>Profile status</span>
+          <strong>Verified</strong>
+        </div>
+        <div class="profile-stat-box">
+          <span>Posted listings</span>
+          <strong id="postedListingsCount">2</strong>
+        </div>
+        <div class="profile-stat-box">
+          <span>Active matches</span>
+          <strong>4</strong>
+        </div>
+        <div class="profile-stat-box">
+          <span>Max budget</span>
+          <strong id="statBudgetDisplay">KSh 8,000</strong>
+        </div>
+      </section>
 
-        <!-- Tab 2: Posted Listings -->
-        <section class="profile-tab-panel" id="listingsTab" role="tabpanel" hidden>
-            <div class="panel-header-row">
-                <div>
-                    <h2>Your posted listings</h2>
-                    <p>Manage rooms or shared apartments you have listed for other KU students.</p>
-                </div>
-                <a href="post_room.html" class="btn-primary-purple">Post new listing</a>
-            </div>
+      <!-- Tabs -->
+      <div class="profile-tabs" role="tablist">
+        <button
+          type="button"
+          class="profile-tab active"
+          data-tab="preferencesTab"
+          role="tab"
+          aria-selected="true"
+        >
+          Roommate preferences
+        </button>
+        <button
+          type="button"
+          class="profile-tab"
+          data-tab="listingsTab"
+          role="tab"
+          aria-selected="false"
+        >
+          My posted listings (<span id="tabListingsCount">2</span>)
+        </button>
+      </div>
 
-            <div class="my-listings-list" id="myListingsList">
-                <!-- Populated by JS -->
-            </div>
+      <!-- Tab 1: Preferences -->
+      <section
+        class="profile-tab-panel active"
+        id="preferencesTab"
+        role="tabpanel"
+      >
+        <div class="panel-header-row">
+          <div>
+            <h2>Your roommate preferences</h2>
+            <p>These power your compatibility score on Discover and Matches.</p>
+          </div>
+          <button
+            type="button"
+            class="btn-outline-purple"
+            id="openEditPrefsBtn"
+          >
+            Edit preferences
+          </button>
+        </div>
 
-            <div class="my-listings-empty" id="myListingsEmpty" hidden>
-                <h3>No posted listings yet</h3>
-                <p>Have a spare room or looking for someone to split rent with? Post a listing to reach verified students.</p>
-                <button type="button" class="btn-primary-purple" id="emptyPostListingBtn">Post your first listing</button>
-            </div>
-        </section>
+        <div class="preferences-grid" id="preferencesGrid">
+          <!-- Populated by JS -->
+        </div>
+      </section>
 
+      <!-- Tab 2: Posted Listings -->
+      <section
+        class="profile-tab-panel"
+        id="listingsTab"
+        role="tabpanel"
+        hidden
+      >
+        <div class="panel-header-row">
+          <div>
+            <h2>Your posted listings</h2>
+            <p>
+              Manage rooms or shared apartments you have listed for other KU
+              students.
+            </p>
+          </div>
+          <a href="post_room.html" class="btn-primary-purple"
+            >Post new listing</a
+          >
+        </div>
+
+        <div class="my-listings-list" id="myListingsList">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="my-listings-empty" id="myListingsEmpty" hidden>
+          <h3>No posted listings yet</h3>
+          <p>
+            Have a spare room or looking for someone to split rent with? Post a
+            listing to reach verified students.
+          </p>
+          <button
+            type="button"
+            class="btn-primary-purple"
+            id="emptyPostListingBtn"
+          >
+            Post your first listing
+          </button>
+        </div>
+      </section>
     </main>
 
     <!-- Edit Profile Modal -->
-    <div class="profile-modal-overlay" id="editProfileModal" hidden aria-hidden="true">
-        <div class="form-modal-card" role="dialog" aria-modal="true" aria-labelledby="editProfileModalTitle">
-            <div class="form-modal-header">
-                <h2 id="editProfileModalTitle">Edit profile details</h2>
-                <button type="button" class="modal-close-text" id="closeEditProfileBtn">Close</button>
-            </div>
-
-            <form id="editProfileForm" class="profile-form">
-                <div class="form-row-2">
-                    <div class="form-field">
-                        <label for="inputFullName">Full name</label>
-                        <input type="text" id="inputFullName" required>
-                    </div>
-                    <div class="form-field">
-                        <label for="inputYear">Year of study</label>
-                        <select id="inputYear">
-                            <option value="1st year">1st year</option>
-                            <option value="2nd year">2nd year</option>
-                            <option value="3rd year">3rd year</option>
-                            <option value="4th year">4th year</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-field">
-                    <label for="inputCourse">Course</label>
-                    <input type="text" id="inputCourse" required>
-                </div>
-
-                <div class="form-field">
-                    <label for="inputBio">Short bio</label>
-                    <textarea id="inputBio" rows="4" required></textarea>
-                </div>
-
-                <div class="form-modal-actions">
-                    <button type="button" class="btn-outline-purple" id="cancelEditProfileBtn">Cancel</button>
-                    <button type="submit" class="btn-primary-purple">Save changes</button>
-                </div>
-            </form>
+    <div
+      class="profile-modal-overlay"
+      id="editProfileModal"
+      hidden
+      aria-hidden="true"
+    >
+      <div
+        class="form-modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="editProfileModalTitle"
+      >
+        <div class="form-modal-header">
+          <h2 id="editProfileModalTitle">Edit profile details</h2>
+          <button
+            type="button"
+            class="modal-close-text"
+            id="closeEditProfileBtn"
+          >
+            Close
+          </button>
         </div>
+
+        <form id="editProfileForm" class="profile-form">
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="inputFullName">Full name</label>
+              <input type="text" id="inputFullName" required />
+            </div>
+            <div class="form-field">
+              <label for="inputYear">Year of study</label>
+              <select id="inputYear">
+                <option value="1st year">1st year</option>
+                <option value="2nd year">2nd year</option>
+                <option value="3rd year">3rd year</option>
+                <option value="4th year">4th year</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="inputCourse">Course</label>
+            <input type="text" id="inputCourse" required />
+          </div>
+
+          <div class="form-field">
+            <label for="inputBio">Short bio</label>
+            <textarea id="inputBio" rows="4" required></textarea>
+          </div>
+
+          <div class="form-modal-actions">
+            <button
+              type="button"
+              class="btn-outline-purple"
+              id="cancelEditProfileBtn"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-primary-purple">
+              Save changes
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
 
     <!-- Edit Preferences Modal -->
-    <div class="profile-modal-overlay" id="editPrefsModal" hidden aria-hidden="true">
-        <div class="form-modal-card" role="dialog" aria-modal="true" aria-labelledby="editPrefsModalTitle">
-            <div class="form-modal-header">
-                <h2 id="editPrefsModalTitle">Edit roommate preferences</h2>
-                <button type="button" class="modal-close-text" id="closeEditPrefsBtn">Close</button>
-            </div>
-
-            <form id="editPrefsForm" class="profile-form">
-                <div class="form-row-2">
-                    <div class="form-field">
-                        <label for="prefLocation">Preferred location</label>
-                        <select id="prefLocation">
-                            <option value="Githurai / Roysambu">Githurai / Roysambu</option>
-                            <option value="Kahawa Wendani">Kahawa Wendani</option>
-                            <option value="Juja">Juja</option>
-                            <option value="Kasarani">Kasarani</option>
-                        </select>
-                    </div>
-                    <div class="form-field">
-                        <label for="prefBudget">Max monthly budget (KSh)</label>
-                        <input type="number" id="prefBudget" min="3000" max="30000" step="500" required>
-                    </div>
-                </div>
-
-                <div class="form-row-2">
-                    <div class="form-field">
-                        <label for="prefCleanliness">Cleanliness</label>
-                        <select id="prefCleanliness">
-                            <option value="Very tidy">Very tidy</option>
-                            <option value="Moderately tidy">Moderately tidy</option>
-                            <option value="Relaxed">Relaxed</option>
-                        </select>
-                    </div>
-                    <div class="form-field">
-                        <label for="prefNoise">Noise level</label>
-                        <select id="prefNoise">
-                            <option value="Quiet">Quiet</option>
-                            <option value="Moderate">Moderate</option>
-                            <option value="Lively">Lively</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-row-2">
-                    <div class="form-field">
-                        <label for="prefStudy">Study habits</label>
-                        <select id="prefStudy">
-                            <option value="Night owl · At home">Night owl &middot; At home</option>
-                            <option value="Early bird · Library">Early bird &middot; Library</option>
-                            <option value="Night owl · Library">Night owl &middot; Library</option>
-                            <option value="Early bird · At home">Early bird &middot; At home</option>
-                        </select>
-                    </div>
-                    <div class="form-field">
-                        <label for="prefSleep">Sleep schedule</label>
-                        <select id="prefSleep">
-                            <option value="Before 10pm">Before 10pm</option>
-                            <option value="10pm–12am">10pm–12am</option>
-                            <option value="After 12am">After 12am</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-row-3">
-                    <div class="form-field">
-                        <label for="prefSmoking">Smoking</label>
-                        <select id="prefSmoking">
-                            <option value="Non-smoker">Non-smoker</option>
-                            <option value="Okay with smoking">Okay with smoking</option>
-                        </select>
-                    </div>
-                    <div class="form-field">
-                        <label for="prefGuests">Guests</label>
-                        <select id="prefGuests">
-                            <option value="Rarely">Rarely</option>
-                            <option value="Sometimes">Sometimes</option>
-                            <option value="Often">Often</option>
-                        </select>
-                    </div>
-                    <div class="form-field">
-                        <label for="prefPets">Pets</label>
-                        <select id="prefPets">
-                            <option value="No pets">No pets</option>
-                            <option value="Fine with pets">Fine with pets</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-modal-actions">
-                    <button type="button" class="btn-outline-purple" id="cancelEditPrefsBtn">Cancel</button>
-                    <button type="submit" class="btn-primary-purple">Save preferences</button>
-                </div>
-            </form>
+    <div
+      class="profile-modal-overlay"
+      id="editPrefsModal"
+      hidden
+      aria-hidden="true"
+    >
+      <div
+        class="form-modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="editPrefsModalTitle"
+      >
+        <div class="form-modal-header">
+          <h2 id="editPrefsModalTitle">Edit roommate preferences</h2>
+          <button type="button" class="modal-close-text" id="closeEditPrefsBtn">
+            Close
+          </button>
         </div>
+
+        <form id="editPrefsForm" class="profile-form">
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="prefLocation">Preferred location</label>
+              <select id="prefLocation">
+                <option value="Githurai / Roysambu">Githurai / Roysambu</option>
+                <option value="Kahawa Wendani">Kahawa Wendani</option>
+                <option value="Juja">Juja</option>
+                <option value="Kasarani">Kasarani</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="prefBudget">Max monthly budget (KSh)</label>
+              <input
+                type="number"
+                id="prefBudget"
+                min="3000"
+                max="30000"
+                step="500"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="prefCleanliness">Cleanliness</label>
+              <select id="prefCleanliness">
+                <option value="1">Relaxed</option>
+                <option value="2">Somewhat relaxed</option>
+                <option value="3">Moderately tidy</option>
+                <option value="4">Quite tidy</option>
+                <option value="5">Very tidy</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="prefNoise">Noise level</label>
+              <select id="prefNoise">
+                <option value="quiet">Mostly quiet</option>
+                <option value="moderate">Moderate noise is okay</option>
+                <option value="lively">Lively environment</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="prefStudy">Study habits</label>
+              <select id="prefStudy">
+                <option value="Night owl · At home">
+                  Night owl &middot; At home
+                </option>
+                <option value="Early bird · Library">
+                  Early bird &middot; Library
+                </option>
+                <option value="Night owl · Library">
+                  Night owl &middot; Library
+                </option>
+                <option value="Early bird · At home">
+                  Early bird &middot; At home
+                </option>
+                <option value="Flexible">Flexible</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="prefSleep">Sleep schedule</label>
+              <select id="prefSleep">
+                <option value="early">Early sleeper</option>
+                <option value="late">Night owl</option>
+                <option value="flexible">Flexible</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-field">
+              <label for="prefSmoking">Smoking</label>
+              <select id="prefSmoking">
+                <option value="false">Smoking not allowed</option>
+                <option value="true">Smoking allowed</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="prefGuests">Guests</label>
+              <select id="prefGuests">
+                <option value="false">Guests not allowed</option>
+                <option value="true">Guests allowed</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="prefPets">Pets</label>
+              <select id="prefPets">
+                <option value="">No preference</option>
+                <option value="false">Pets not allowed</option>
+                <option value="true">Pets allowed</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-modal-actions">
+            <button
+              type="button"
+              class="btn-outline-purple"
+              id="cancelEditPrefsBtn"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-primary-purple">
+              Save preferences
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
 
     <!-- Post New Listing Modal -->
-    <div class="profile-modal-overlay" id="newListingModal" hidden aria-hidden="true">
-        <div class="form-modal-card" role="dialog" aria-modal="true" aria-labelledby="newListingModalTitle">
-            <div class="form-modal-header">
-                <h2 id="newListingModalTitle">Post a new listing</h2>
-                <button type="button" class="modal-close-text" id="closeNewListingBtn">Close</button>
-            </div>
-
-            <form id="newListingForm" class="profile-form">
-                <div class="form-field">
-                    <label for="newListingTitle">Listing title</label>
-                    <input type="text" id="newListingTitle" placeholder="e.g. Shared 2-Bedroom near Gate A" required>
-                </div>
-
-                <div class="form-row-2">
-                    <div class="form-field">
-                        <label for="newListingLocation">Location</label>
-                        <select id="newListingLocation">
-                            <option value="Roysambu">Roysambu</option>
-                            <option value="Githurai">Githurai</option>
-                            <option value="Kahawa Wendani">Kahawa Wendani</option>
-                            <option value="Juja">Juja</option>
-                            <option value="Kasarani">Kasarani</option>
-                        </select>
-                    </div>
-                    <div class="form-field">
-                        <label for="newListingType">Room type</label>
-                        <select id="newListingType">
-                            <option value="Shared apartment">Shared apartment</option>
-                            <option value="Bedsitter">Bedsitter</option>
-                            <option value="Single room">Single room</option>
-                            <option value="1 Bedroom">1 Bedroom</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-row-2">
-                    <div class="form-field">
-                        <label for="newListingRent">Monthly rent (KSh)</label>
-                        <input type="number" id="newListingRent" min="2000" step="500" placeholder="e.g. 7000" required>
-                    </div>
-                    <div class="form-field">
-                        <label for="newListingStatus">Status</label>
-                        <select id="newListingStatus">
-                            <option value="Active">Active</option>
-                            <option value="Pending review">Pending review</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-modal-actions">
-                    <button type="button" class="btn-outline-purple" id="cancelNewListingBtn">Cancel</button>
-                    <button type="submit" class="btn-primary-purple">Publish listing</button>
-                </div>
-            </form>
+    <div
+      class="profile-modal-overlay"
+      id="newListingModal"
+      hidden
+      aria-hidden="true"
+    >
+      <div
+        class="form-modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="newListingModalTitle"
+      >
+        <div class="form-modal-header">
+          <h2 id="newListingModalTitle">Post a new listing</h2>
+          <button
+            type="button"
+            class="modal-close-text"
+            id="closeNewListingBtn"
+          >
+            Close
+          </button>
         </div>
+
+        <form id="newListingForm" class="profile-form">
+          <div class="form-field">
+            <label for="newListingTitle">Listing title</label>
+            <input
+              type="text"
+              id="newListingTitle"
+              placeholder="e.g. Shared 2-Bedroom near Gate A"
+              required
+            />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="newListingLocation">Location</label>
+              <select id="newListingLocation">
+                <option value="Roysambu">Roysambu</option>
+                <option value="Githurai">Githurai</option>
+                <option value="Kahawa Wendani">Kahawa Wendani</option>
+                <option value="Juja">Juja</option>
+                <option value="Kasarani">Kasarani</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="newListingType">Room type</label>
+              <select id="newListingType">
+                <option value="Shared apartment">Shared apartment</option>
+                <option value="Bedsitter">Bedsitter</option>
+                <option value="Single room">Single room</option>
+                <option value="1 Bedroom">1 Bedroom</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="newListingRent">Monthly rent (KSh)</label>
+              <input
+                type="number"
+                id="newListingRent"
+                min="2000"
+                step="500"
+                placeholder="e.g. 7000"
+                required
+              />
+            </div>
+            <div class="form-field">
+              <label for="newListingStatus">Status</label>
+              <select id="newListingStatus">
+                <option value="Active">Active</option>
+                <option value="Pending review">Pending review</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-modal-actions">
+            <button
+              type="button"
+              class="btn-outline-purple"
+              id="cancelNewListingBtn"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-primary-purple">
+              Publish listing
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
 
     <footer class="dashboard-footer">
-        <a href="discover.html" class="dashboard-logo">Kejani<span>.</span></a>
-        <p>Helping KU students find a place to call home.</p>
-        <span>&copy; 2026 Kejani. All rights reserved.</span>
+      <a href="discover.html" class="dashboard-logo">Kejani<span>.</span></a>
+      <p>Helping KU students find a place to call home.</p>
+      <span>&copy; 2026 Kejani. All rights reserved.</span>
     </footer>
 
     <script src="js/main.js"></script>
-</body>
+  </body>
 </html>

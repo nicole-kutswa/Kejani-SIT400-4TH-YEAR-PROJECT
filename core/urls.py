@@ -9,7 +9,8 @@ from .views import (
     OnboardingView,
     RoomListingListCreateView,
     RoomListingDetailView,
-    MatchesView
+    MatchesView,
+    DiscoverView
 )
 
 urlpatterns = [
@@ -23,4 +24,5 @@ urlpatterns = [
     path('matches/', MatchesView.as_view(), name='matches'),
     path('auth/resend-code/', ResendVerificationCodeView.as_view(), name='resend-verification-code'),
     path('onboarding/', OnboardingView.as_view(), name='onboarding'),
+    path('discover/', DiscoverView.as_view(), name='discover'),
 ]
