@@ -2346,28 +2346,7 @@ document.addEventListener("DOMContentLoaded", function () {
     },
   };
 
-  let postedListings = [
-    {
-      id: 101,
-      title: "Shared 2-Bedroom Apartment",
-      location: "Roysambu",
-      type: "Shared apartment",
-      rent: 7500,
-      status: "Active",
-      photo:
-        "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600",
-    },
-    {
-      id: 102,
-      title: "Spare Room near Gate B",
-      location: "Kahawa Wendani",
-      type: "Single room",
-      rent: 5500,
-      status: "Pending review",
-      photo:
-        "https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=600",
-    },
-  ];
+  let postedListings = [];
 
   // Render Profile Header
   function renderProfile() {
@@ -2453,6 +2432,20 @@ document.addEventListener("DOMContentLoaded", function () {
       const profile = student.profile || {};
       const preferences = await preferencesResponse.json();
 
+      // Update profile verification status
+      const statusEl = document.getElementById("profileStatusDisplay");
+
+      if (statusEl) {
+        const statusMessages = {
+          approved: "Verified",
+          pending: "Pending review",
+          rejected: "Verification rejected",
+        };
+
+        statusEl.textContent =
+          statusMessages[student.verification_status] || "Not submitted";
+      }
+
       // Load personal information
       userState.fullName =
         `${student.first_name || ""} ${student.last_name || ""}`.trim();
@@ -2527,11 +2520,7 @@ document.addEventListener("DOMContentLoaded", function () {
     listEl.innerHTML = postedListings
       .map(function (item) {
         const statusClass =
-          item.status === "Active"
-            ? "status-active"
-            : item.status === "Occupied"
-              ? "status-occupied"
-              : "status-pending";
+          item.status === "Active" ? "status-active" : "status-pending";
 
         return `
                 <article class="my-listing-row">
@@ -2548,7 +2537,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     </div>
                     <div class="my-listing-actions">
                         <button type="button" class="btn-row-action toggle-status-btn" data-id="${item.id}">
-                            ${item.status === "Occupied" ? "Mark active" : "Mark occupied"}
+                            ${item.status === "Inactive" ? "Mark active" : "Mark inactive"}
                         </button>
                         <button type="button" class="btn-row-delete delete-listing-btn" data-id="${item.id}">
                             Delete
@@ -2560,27 +2549,103 @@ document.addEventListener("DOMContentLoaded", function () {
       .join("");
 
     listEl.querySelectorAll(".toggle-status-btn").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        const id = parseInt(btn.dataset.id, 10);
-        const listing = postedListings.find((l) => l.id === id);
-        if (listing) {
-          listing.status =
-            listing.status === "Occupied" ? "Active" : "Occupied";
-          renderPostedListings();
+      btn.addEventListener("click", async function () {
+        const id = btn.dataset.id;
+
+        const listing = postedListings.find((l) => l.id == id);
+
+        if (!listing) return;
+
+        const newStatus = listing.status !== "Active";
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/listings/${id}/`, {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Token ${sessionStorage.getItem("kejaniToken")}`,
+            },
+            body: JSON.stringify({
+              is_active: newStatus,
+            }),
+          });
+
+          if (!response.ok) {
+            throw new Error("Could not update listing status.");
+          }
+
+          await loadMyListings();
+        } catch (error) {
+          console.error("Error updating listing:", error);
+          alert("Could not update listing status. Please try again.");
         }
       });
     });
 
     listEl.querySelectorAll(".delete-listing-btn").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        const id = parseInt(btn.dataset.id, 10);
-        const listing = postedListings.find((l) => l.id === id);
-        if (listing && confirm(`Delete "${listing.title}"?`)) {
-          postedListings = postedListings.filter((l) => l.id !== id);
-          renderPostedListings();
+      btn.addEventListener("click", async function () {
+        const id = btn.dataset.id;
+
+        const listing = postedListings.find((l) => l.id == id);
+
+        if (!listing) return;
+
+        if (!confirm(`Are you sure you want to delete "${listing.title}"?`)) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/listings/${id}/`, {
+            method: "DELETE",
+            headers: {
+              Authorization: `Token ${sessionStorage.getItem("kejaniToken")}`,
+            },
+          });
+
+          if (!response.ok) {
+            throw new Error("Could not delete listing.");
+          }
+
+          await loadMyListings();
+        } catch (error) {
+          console.error("Error deleting listing:", error);
+          alert("Could not delete listing. Please try again.");
         }
       });
     });
+  }
+
+  async function loadMyListings() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/listings/my/`, {
+        headers: {
+          Authorization: `Token ${sessionStorage.getItem("kejaniToken")}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Could not load your listings.");
+      }
+
+      const data = await response.json();
+
+      postedListings = data.map(function (item) {
+        return {
+          id: item.id,
+          title: item.title,
+          location: item.location,
+          type: item.property_type.replaceAll("_", " "),
+          rent: Number(item.rent_per_person),
+          status: item.status.charAt(0).toUpperCase() + item.status.slice(1),
+          photo:
+            "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600",
+        };
+      });
+
+      renderPostedListings();
+    } catch (error) {
+      console.error("Error loading room listings:", error);
+    }
   }
 
   // Tabs switching
@@ -2783,24 +2848,76 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   const editPrefsForm = document.getElementById("editPrefsForm");
+
   if (editPrefsForm) {
-    editPrefsForm.addEventListener("submit", function (e) {
+    editPrefsForm.addEventListener("submit", async function (e) {
       e.preventDefault();
-      userState.preferences = {
-        location: document.getElementById("prefLocation").value,
-        budget:
-          parseInt(document.getElementById("prefBudget").value, 10) || 8000,
-        cleanliness: document.getElementById("prefCleanliness").value,
-        noise: document.getElementById("prefNoise").value,
-        study: document.getElementById("prefStudy").value,
-        sleep: document.getElementById("prefSleep").value,
-        smoking: document.getElementById("prefSmoking").value,
-        guests: document.getElementById("prefGuests").value,
-        pets: document.getElementById("prefPets").value,
+
+      const token =
+        localStorage.getItem("kejaniToken") ||
+        sessionStorage.getItem("kejaniToken");
+
+      if (!token) {
+        alert("Please log in again.");
+        return;
+      }
+
+      // Collect the values from the form
+      const budget = Number(document.getElementById("prefBudget").value);
+
+      const updatedPreferences = {
+        preferred_location: document.getElementById("prefLocation").value,
+        budget_max: budget,
+        cleanliness_level: Number(
+          document.getElementById("prefCleanliness").value,
+        ),
+        noise_level: document.getElementById("prefNoise").value,
+        study_habits: document.getElementById("prefStudy").value,
+        sleep_schedule: document.getElementById("prefSleep").value,
+        smoking_allowed:
+          document.getElementById("prefSmoking").value === "true",
+        guests_allowed: document.getElementById("prefGuests").value === "true",
+        pets_allowed:
+          document.getElementById("prefPets").value === ""
+            ? null
+            : document.getElementById("prefPets").value === "true",
       };
-      renderPreferences();
-      renderProfile();
-      editPrefsModal.close();
+
+      if (!Number.isFinite(budget) || budget < 0) {
+        alert("Please enter a valid budget.");
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/preferences/`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Token ${token}`,
+          },
+          body: JSON.stringify(updatedPreferences),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          console.error("Preferences update error:", data);
+          alert(
+            "Could not update your preferences. Please check your details.",
+          );
+          return;
+        }
+
+        // Reload the saved preferences from Django
+        await loadProfileData();
+
+        editPrefsModal.close();
+
+        alert("Your preferences have been updated successfully!");
+      } catch (error) {
+        console.error("Preferences update error:", error);
+        alert("Something went wrong while updating your preferences.");
+      }
     });
   }
 
@@ -2835,7 +2952,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Initial render
   loadProfileData();
-  renderPostedListings();
+  loadMyListings();
 });
 
 /* =========================================
@@ -3380,11 +3497,18 @@ document.addEventListener("DOMContentLoaded", function () {
   const layoutEl = document.getElementById("postRoomLayout");
   const successEl = document.getElementById("postRoomSuccess");
   const summaryBox = document.getElementById("postSuccessSummary");
+  console.log("SUCCESS ELEMENT CHECK:", {
+    formFound: !!form,
+    layoutFound: !!layoutEl,
+    successFound: !!successEl,
+    summaryFound: !!summaryBox,
+  });
   const postAnotherBtn = document.getElementById("postAnotherRoomBtn");
 
   const titleInput = document.getElementById("roomTitle");
   const typeSelect = document.getElementById("roomType");
-  const occupancySelect = document.getElementById("roomOccupancy");
+  const currentOccupantsInput = document.getElementById("roomCurrentOccupants");
+  const spacesAvailableInput = document.getElementById("roomSpacesAvailable");
   const locationSelect = document.getElementById("roomLocation");
   const distanceInput = document.getElementById("roomDistance");
   const addressInput = document.getElementById("roomAddress");
@@ -3423,13 +3547,20 @@ document.addEventListener("DOMContentLoaded", function () {
     const distance = distanceInput.value || "1.0";
     const loc = locationSelect.value;
     const addr = addressInput.value.trim();
-    const rent = parseInt(rentInput.value, 10) || 0;
+    const totalRent = parseFloat(rentInput.value) || 0;
+    const currentOccupants = parseInt(currentOccupantsInput.value, 10) || 0;
+    const spacesAvailable = parseInt(spacesAvailableInput.value, 10) || 0;
+
+    const totalPeople = currentOccupants + spacesAvailable;
+
+    const rentPerPerson = totalPeople > 0 ? totalRent / totalPeople : totalRent;
 
     previewTitle.textContent = title;
     previewTypeBadge.textContent = type;
     previewMeta.textContent = `${type} · ${distance} km from KU`;
     previewAddress.textContent = addr ? `${loc}, ${addr}` : loc;
-    previewRent.textContent = "KSh " + rent.toLocaleString();
+    previewRent.textContent =
+      "KSh " + Math.round(rentPerPerson).toLocaleString();
 
     const selectedAmenities = Array.from(amenityCheckboxes)
       .filter((cb) => cb.checked)
@@ -3491,6 +3622,7 @@ document.addEventListener("DOMContentLoaded", function () {
         uploadedPhotos.push({
           name: file.name,
           url: URL.createObjectURL(file),
+          file: file,
         });
       }
 
@@ -3508,6 +3640,8 @@ document.addEventListener("DOMContentLoaded", function () {
     distanceInput,
     addressInput,
     rentInput,
+    currentOccupantsInput,
+    spacesAvailableInput,
   ].forEach((el) => {
     if (el) {
       el.addEventListener("input", updatePreview);
@@ -3526,16 +3660,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Form submit
   if (form) {
-    form.addEventListener("submit", function (e) {
+    form.addEventListener("submit", async function (e) {
       e.preventDefault();
+      console.log("POST ROOM FORM SUBMITTED");
 
       const titleVal = titleInput.value.trim();
       const addrVal = addressInput.value.trim();
-      const rentVal = parseInt(rentInput.value, 10);
+      const rentVal = parseFloat(rentInput.value);
       const descVal = descInput.value.trim();
       const confirmed = confirmCheckbox.checked;
 
+      const currentOccupants = parseInt(currentOccupantsInput.value, 10);
+      const spacesAvailable = parseInt(spacesAvailableInput.value, 10);
+      const distance = parseFloat(distanceInput.value);
+
       let valid = true;
+
       document.getElementById("titleError").hidden = Boolean(titleVal);
       if (!titleVal) valid = false;
 
@@ -3551,21 +3691,147 @@ document.addEventListener("DOMContentLoaded", function () {
       document.getElementById("postConfirmError").hidden = confirmed;
       if (!confirmed) valid = false;
 
+      if (
+        !Number.isInteger(currentOccupants) ||
+        currentOccupants < 0 ||
+        !Number.isInteger(spacesAvailable) ||
+        spacesAvailable < 1
+      ) {
+        alert("Please enter valid occupancy numbers.");
+        valid = false;
+      }
+
+      if (!Number.isFinite(distance) || distance <= 0) {
+        alert("Please enter a valid distance from KU.");
+        valid = false;
+      }
+
+      if (!moveInInput.value) {
+        alert("Please select an available move-in date.");
+        valid = false;
+      }
+      console.log("FORM VALIDATION:", {
+        valid,
+        titleVal,
+        addrVal,
+        rentVal,
+        descLength: descVal.length,
+        confirmed,
+        currentOccupants,
+        spacesAvailable,
+        distance,
+        moveInDate: moveInInput.value,
+      });
+
       if (!valid) return;
 
-      const refId = "LST-" + Math.floor(100000 + Math.random() * 900000);
-      summaryBox.innerHTML = `
-                <div class="summary-item"><span>Listing ID</span><strong>${refId}</strong></div>
-                <div class="summary-item"><span>Title</span><strong>${titleVal}</strong></div>
-                <div class="summary-item"><span>Location</span><strong>${locationSelect.value}</strong></div>
-                <div class="summary-item"><span>Monthly rent</span><strong>KSh ${rentVal.toLocaleString()}</strong></div>
-                <div class="summary-item"><span>Room type</span><strong>${typeSelect.value}</strong></div>
-                <div class="summary-item"><span>Status</span><strong>Pending verification</strong></div>
-            `;
+      // Convert frontend room types to Django choice values
+      const propertyTypeMap = {
+        "Shared apartment": "shared_apartment",
+        Bedsitter: "bedsitter",
+        "Single room": "single_room",
+        "1 Bedroom": "one_bedroom",
+      };
 
-      layoutEl.hidden = true;
-      successEl.hidden = false;
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      // Collect selected amenities
+      const selectedAmenities = Array.from(amenityCheckboxes)
+        .filter((cb) => cb.checked)
+        .map((cb) => cb.value);
+
+      // Prepare data for Django
+      const formData = new FormData();
+
+      formData.append("title", titleVal);
+      formData.append("description", descVal);
+      formData.append("location", locationSelect.value);
+      formData.append("address", addrVal);
+      formData.append("distance_from_ku", distance);
+      formData.append("property_type", propertyTypeMap[typeSelect.value]);
+      formData.append("total_rent", rentVal);
+      formData.append("deposit", parseFloat(depositInput.value) || 0);
+      formData.append("current_occupants", currentOccupants);
+      formData.append("spaces_available", spacesAvailable);
+      formData.append("furnished", selectedAmenities.includes("Furnished"));
+      formData.append("utilities_included", false);
+      formData.append("move_in_date", moveInInput.value);
+      formData.append("amenities", selectedAmenities.join(", "));
+
+      // Attach actual image files
+      uploadedPhotos.forEach((photo) => {
+        formData.append("uploaded_photos", photo.file);
+      });
+
+      const publishButton = document.getElementById("publishRoomBtn");
+      publishButton.disabled = true;
+      publishButton.textContent = "Submitting...";
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/listings/`, {
+          method: "POST",
+          headers: {
+            Authorization: `Token ${sessionStorage.getItem("kejaniToken")}`,
+          },
+          body: formData,
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          console.error("Listing submission error:", data);
+          throw new Error(
+            typeof data === "object"
+              ? JSON.stringify(data)
+              : "Could not submit listing.",
+          );
+        }
+
+        // Display the actual saved listing information
+        summaryBox.innerHTML = `
+          <div class="summary-item">
+            <span>Listing ID</span>
+            <strong>${data.id}</strong>
+          </div>
+          <div class="summary-item">
+            <span>Title</span>
+            <strong>${titleVal}</strong>
+          </div>
+          <div class="summary-item">
+            <span>Location</span>
+            <strong>${locationSelect.value}</strong>
+          </div>
+          <div class="summary-item">
+            <span>Monthly rent</span>
+            <strong>KSh ${rentVal.toLocaleString()}</strong>
+          </div>
+          <div class="summary-item">
+            <span>Room type</span>
+            <strong>${typeSelect.value}</strong>
+          </div>
+          <div class="summary-item">
+            <span>Verification status</span>
+            <strong>Pending</strong>
+          </div>
+        `;
+
+        layoutEl.hidden = true;
+        successEl.hidden = false;
+
+        console.log("SUCCESS DISPLAY CHECK:", {
+          layoutHidden: layoutEl.hidden,
+          successHidden: successEl.hidden,
+          successDisplay: getComputedStyle(successEl).display,
+        });
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (error) {
+        console.error("Error submitting listing:", error);
+        alert(
+          "Your listing could not be submitted. Please check the details and try again.",
+        );
+      } finally {
+        publishButton.disabled = false;
+        publishButton.textContent = "Publish listing";
+      }
     });
   }
 

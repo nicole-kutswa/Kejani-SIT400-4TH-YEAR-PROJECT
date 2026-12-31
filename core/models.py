@@ -218,9 +218,11 @@ class RoomListing(models.Model):
 
     PROPERTY_TYPES = [
         ('bedsitter', 'Bedsitter'),
+        ('single_room', 'Single Room'),
         ('one_bedroom', '1 Bedroom'),
         ('two_bedroom', '2 Bedroom'),
         ('three_bedroom', '3 Bedroom'),
+        ('shared_apartment', 'Shared Apartment'),
         ('shared_room', 'Shared Room'),
         ('other', 'Other'),
     ]
@@ -229,6 +231,12 @@ class RoomListing(models.Model):
         ('any', 'Any'),
         ('male', 'Male'),
         ('female', 'Female'),
+    ]
+
+    STATUS_CHOICES = [
+    ('pending', 'Pending'),
+    ('approved', 'Approved'),
+    ('rejected', 'Rejected'),
     ]
 
     owner = models.ForeignKey(
@@ -242,6 +250,25 @@ class RoomListing(models.Model):
     description = models.TextField()
 
     location = models.CharField(max_length=200)
+
+    distance_from_ku = models.DecimalField(
+    max_digits=4,
+    decimal_places=1,
+    null=True,
+    blank=True
+    )
+
+    address = models.CharField(
+        max_length=255,
+        blank=True,
+        default=''
+    )
+
+    deposit = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0
+    )
 
     property_type = models.CharField(
         max_length=20,
@@ -284,6 +311,12 @@ class RoomListing(models.Model):
         default=''
     )
 
+    status = models.CharField(
+        max_length=10,
+        choices=STATUS_CHOICES,
+        default='pending'
+    )
+
     is_active = models.BooleanField(default=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -301,6 +334,20 @@ class RoomListing(models.Model):
     def __str__(self):
         return f"{self.title} - KES {self.rent_per_person}/person"
 
+
+class RoomListingPhoto(models.Model):
+    listing = models.ForeignKey(
+        RoomListing,
+        on_delete=models.CASCADE,
+        related_name='photos'
+    )
+
+    image = models.ImageField(upload_to='listing_photos/')
+
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Photo for {self.listing.title}"
 
 # 5. Student Likes and Passes
 class StudentInteraction(models.Model):

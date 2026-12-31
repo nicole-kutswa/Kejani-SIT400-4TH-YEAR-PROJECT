@@ -6021,6 +6021,11 @@ header.navbar .onboarding-logout:hover {
     align-items: start;
 }
 
+#postRoomLayout[hidden],
+#postRoomSuccess[hidden] {
+    display: none !important;
+}
+
 .post-room-card {
     background: #fff;
     border: 1px solid var(--border, #eeeaf2);

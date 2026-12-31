@@ -1,6 +1,8 @@
 import secrets
+
+from django.db.models import Q
 from django.db import transaction
-from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 
 from .models import StudentVerification, StudentInteraction
 
@@ -327,12 +329,37 @@ class OnboardingView(APIView):
 
 # 6. Room Listings Endpoints (List all or Create new)
 class RoomListingListCreateView(generics.ListCreateAPIView):
-    queryset = RoomListing.objects.filter(is_active=True).order_by('-created_at')
+    queryset = RoomListing.objects.filter(
+        status='approved',
+        is_active=True
+    ).order_by('-created_at')
+
     serializer_class = RoomListingSerializer
+
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
 
+    parser_classes = [
+        MultiPartParser,
+        FormParser,
+        JSONParser
+    ]
+
     def perform_create(self, serializer):
-        serializer.save(owner=self.request.user)
+        serializer.save(
+            owner=self.request.user,
+            status='pending',
+            is_active=True
+        )
+
+# 7. View a logged-in user's own room listings
+class MyRoomListingListView(generics.ListAPIView):
+    serializer_class = RoomListingSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return RoomListing.objects.filter(
+            owner=self.request.user
+        ).order_by('-created_at')
 
 
 
@@ -342,6 +369,11 @@ class RoomListingDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
 
     def get_queryset(self):
+        if self.request.user.is_authenticated:
+            return RoomListing.objects.filter(
+                Q(is_active=True) | Q(owner=self.request.user)
+            )
+
         return RoomListing.objects.filter(is_active=True)
 
     def perform_update(self, serializer):

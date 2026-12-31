@@ -4,6 +4,7 @@ from .models import (
     StudentProfile,
     Preferences,
     RoomListing,
+    RoomListingPhoto,
     StudentVerification,
     StudentInteraction
 )
@@ -236,6 +237,16 @@ class RoomListingSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    # Accept multiple uploaded photos
+    uploaded_photos = serializers.ListField(
+        child=serializers.ImageField(),
+        write_only=True,
+        required=False
+    )
+
+    # Return the URLs of photos belonging to a listing
+    photos = serializers.SerializerMethodField()
+
     class Meta:
         model = RoomListing
         fields = [
@@ -244,9 +255,12 @@ class RoomListingSerializer(serializers.ModelSerializer):
             'title',
             'description',
             'location',
+            'address',
+            'distance_from_ku',
             'property_type',
             'total_rent',
             'rent_per_person',
+            'deposit',
             'current_occupants',
             'spaces_available',
             'furnished',
@@ -254,8 +268,11 @@ class RoomListingSerializer(serializers.ModelSerializer):
             'gender_preference',
             'move_in_date',
             'amenities',
+            'status',
             'is_active',
             'created_at',
+            'uploaded_photos',
+            'photos',
         ]
 
         read_only_fields = [
@@ -263,7 +280,54 @@ class RoomListingSerializer(serializers.ModelSerializer):
             'owner',
             'rent_per_person',
             'created_at',
+            'photos',
         ]
+
+    def validate_uploaded_photos(self, value):
+        if len(value) > 5:
+            raise serializers.ValidationError(
+                "You can upload a maximum of 5 photos."
+            )
+
+        return value
+
+    def get_photos(self, obj):
+        request = self.context.get('request')
+
+        photo_urls = []
+
+        for photo in obj.photos.all():
+            if photo.image:
+                url = photo.image.url
+
+                if request:
+                    url = request.build_absolute_uri(url)
+
+                photo_urls.append(url)
+
+        return photo_urls
+
+    def create(self, validated_data):
+        uploaded_photos = validated_data.pop(
+            'uploaded_photos', []
+        )
+
+        listing = RoomListing.objects.create(**validated_data)
+
+        for photo in uploaded_photos:
+            RoomListingPhoto.objects.create(
+                listing=listing,
+                image=photo
+            )
+
+        return listing
+    
+    def validate_status(self, value):
+        if self.instance and value != self.instance.status:
+            raise serializers.ValidationError(
+                "Listing verification status can only be changed by an administrator."
+            )
+        return value
 
 # 5. Match Serializer
 class MatchSerializer(serializers.ModelSerializer):
